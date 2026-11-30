@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Minutas - MAC</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 960px;
+            margin: 25px auto;
+            padding: 0 15px 50px 15px;
+        }
+        .header {
+            background: #1f2937;
+            color: white;
+            padding: 20px 26px;
+            border-radius: 12px;
+            border-bottom: 5px solid #d5007f;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 { margin: 0; font-size: 1.3rem; }
+        .btn-back {
+            background: #d5007f;
+            color: white;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .filters {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 650px) {
+            .filters { grid-template-columns: 1fr; }
+        }
+        input, select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .list-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid #d5007f;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .badge {
+            background: #fce7f3;
+            color: #be185d;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+        .btn-open {
+            background: #059669;
+            color: white;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🔍 Buscador de Minutas Guardadas</h1>
+                <small>Consulta por Módulo (MAC), nombre o fecha — Sin cuestionario</small>
+            </div>
+            <a href="index.html" class="btn-back">➕ Nueva Minuta</a>
+        </div>
+
+        <div class="filters">
+            <select id="filter-mac" onchange="filtrar()">
+                <option value="">Todos los MAC</option>
+                <option value="050351">MAC 050351</option>
+                <option value="050353">MAC 050353</option>
+                <option value="050354">MAC 050354</option>
+            </select>
+            <input type="text" id="filter-nombre" placeholder="Buscar por nombre de minuta o responsable..." oninput="filtrar()">
+            <input type="date" id="filter-fecha" onchange="filtrar()">
+        </div>
+
+        <div id="resultados">Cargando minutas desde Firebase...</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
+            authDomain: "minutasmac.firebaseapp.com",
+            projectId: "minutasmac",
+            storageBucket: "minutasmac.firebasestorage.app",
+            messagingSenderId: "93520401626",
+            appId: "1:93520401626:web:1de490a37f7c859b57c1e3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let todasMinutas = [];
+
+        async function cargarMinutas() {
+            const cont = document.getElementById("resultados");
+            try {
+                const q = query(collection(db, "minutas"), orderBy("creadoEn", "desc"));
+                const snap = await getDocs(q);
+                todasMinutas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                filtrar();
+            } catch (e) {
+                console.error(e);
+                cont.innerHTML = "<p>No se pudieron cargar las minutas. Revise las reglas de Firestore.</p>";
+            }
+        }
+
+        window.filtrar = function() {
+            const mac = document.getElementById("filter-mac").value.trim().toUpperCase();
+            const texto = document.getElementById("filter-nombre").value.trim().toUpperCase();
+            const fecha = document.getElementById("filter-fecha").value;
+            const cont = document.getElementById("resultados");
+
+            const filtradas = todasMinutas.filter(m => {
+                const matchMac = !mac || (m.mac || "").toUpperCase() === mac;
+                const matchFecha = !fecha || m.fecha === fecha;
+                const matchTexto = !texto ||
+                    (m.nombreGuardado || "").toUpperCase().includes(texto) ||
+                    (m.nombreMinuta || "").toUpperCase().includes(texto) ||
+                    (m.responsable || "").toUpperCase().includes(texto);
+                return matchMac && matchFecha && matchTexto;
+            });
+
+            if (filtradas.length === 0) {
+                cont.innerHTML = "<p>No se encontraron minutas con esos filtros.</p>";
+                return;
+            }
+
+            cont.innerHTML = filtradas.map(m => `
+                <div class="list-card">
+                    <div>
+                        <span class="badge">MAC ${m.mac || "N/A"}</span>
+                        <strong style="margin-left:8px; font-size:1rem;">${m.nombreGuardado || m.nombreMinuta || "MINUTA"}</strong>
+                        <div style="font-size:0.84rem; color:#4b5563; margin-top:4px;">
+                            Fecha: <strong>${m.fecha || "-"}</strong> • Responsable: <strong>${m.responsable || "-"}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        ${m.pdfUrl
+                            ? `<a href="${m.pdfUrl}" target="_blank" class="btn-open">📄 Ver / Descargar PDF</a>`
+                            : `<span style="font-size:0.8rem; color:#888;">Sin PDF</span>`
+                        }
+                    </div>
+                </div>
+            `).join("");
+        };
+
+        cargarMinutas();
+    </script>
+</body>
+</html>
