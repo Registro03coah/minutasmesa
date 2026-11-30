@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador de Minutas - MAC</title>
+    <title>Buscador y Personal MAC - Minutas</title>
     <style>
+        * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
             background: #f4f6f9;
             color: #1f2937;
         }
@@ -27,7 +27,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .header h1 { margin: 0; font-size: 1.3rem; }
         .btn-back {
@@ -39,18 +39,54 @@
             font-weight: bold;
             font-size: 0.85rem;
         }
-        .filters {
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid #d1d5db;
             background: white;
-            padding: 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+        .tab-btn.active {
+            background: #d5007f;
+            color: white;
+            border-color: #d5007f;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
             border-radius: 10px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            margin-bottom: 18px;
+        }
+        .filters {
             display: grid;
             grid-template-columns: 1fr 2fr 1fr;
             gap: 12px;
-            margin-bottom: 20px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
         }
         @media (max-width: 650px) {
-            .filters { grid-template-columns: 1fr; }
+            .filters, .grid-2 { grid-template-columns: 1fr; }
+        }
+        label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: bold;
+            margin-bottom: 5px;
         }
         input, select {
             width: 100%;
@@ -59,6 +95,8 @@
             border-radius: 6px;
             font-size: 0.92rem;
         }
+        .text-upper { text-transform: uppercase; }
+
         .list-card {
             background: white;
             border-radius: 10px;
@@ -80,14 +118,32 @@
             font-size: 0.78rem;
             font-weight: bold;
         }
-        .btn-open {
-            background: #059669;
-            color: white;
-            text-decoration: none;
-            padding: 8px 14px;
+        .btn {
+            padding: 9px 15px;
+            border: none;
             border-radius: 6px;
             font-weight: bold;
+            cursor: pointer;
             font-size: 0.85rem;
+        }
+        .btn-open { background: #059669; color: white; text-decoration: none; display: inline-block; }
+        .btn-add { background: #2563eb; color: white; }
+        .btn-save { background: #d5007f; color: white; font-size: 0.95rem; padding: 11px 20px; }
+        .btn-del { background: #ef4444; color: white; padding: 8px 11px; }
+
+        .staff-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .msg-box {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
         }
     </style>
 </head>
@@ -95,29 +151,85 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>🔍 Buscador de Minutas Guardadas</h1>
-                <small>Consulta por Módulo (MAC), nombre o fecha — Sin cuestionario</small>
+                <h1>🔍 Minutas MAC — Consulta y Personal MAC</h1>
+                <small>Consulta de PDFs guardados y registro de personal por módulo</small>
             </div>
-            <a href="index.html" class="btn-back">➕ Nueva Minuta</a>
+            <a href="index.html" class="btn-back">➕ Ir al Cuestionario</a>
         </div>
 
-        <div class="filters">
-            <select id="filter-mac" onchange="filtrar()">
-                <option value="">Todos los MAC</option>
-                <option value="050351">MAC 050351</option>
-                <option value="050353">MAC 050353</option>
-                <option value="050354">MAC 050354</option>
-            </select>
-            <input type="text" id="filter-nombre" placeholder="Buscar por nombre de minuta o responsable..." oninput="filtrar()">
-            <input type="date" id="filter-fecha" onchange="filtrar()">
+        <div class="tabs">
+            <button class="tab-btn active" id="btn-tab-buscador" onclick="cambiarTab('buscador')">📄 Buscar Minutas Guardadas</button>
+            <button class="tab-btn" id="btn-tab-catalogo" onclick="cambiarTab('catalogo')">👥 Personal MAC</button>
         </div>
 
-        <div id="resultados">Cargando minutas desde Firebase...</div>
+        <!-- PESTAÑA 1: BUSCADOR -->
+        <div id="view-buscador">
+            <div class="card">
+                <div class="filters">
+                    <select id="filter-mac" onchange="filtrar()">
+                        <option value="">Todos los MAC</option>
+                        <option value="050351">MAC 050351</option>
+                        <option value="050353">MAC 050353</option>
+                        <option value="050354">MAC 050354</option>
+                    </select>
+                    <input type="text" id="filter-nombre" placeholder="Buscar por nombre de minuta o responsable..." oninput="filtrar()">
+                    <input type="date" id="filter-fecha" onchange="filtrar()">
+                </div>
+            </div>
+            <div id="resultados">Cargando minutas desde Firebase...</div>
+        </div>
+
+        <!-- PESTAÑA 2: PERSONAL MAC -->
+        <div id="view-catalogo" style="display:none;">
+            <div class="card">
+                <h3 style="margin-top:0; color:#d5007f;">👥 Personal MAC — Funcionarios y Responsables</h3>
+                <p style="font-size:0.86rem; color:#4b5563;">
+                    Al guardar aquí, cuando elijan ese MAC en el cuestionario (<code>index.html</code>), se cargarán automáticamente el Responsable, Supervisión y la lista de asistencia.
+                </p>
+
+                <div class="grid-2">
+                    <div>
+                        <label>Seleccione el MAC:</label>
+                        <select id="cat-mac" onchange="cargarCatalogoEditor()">
+                            <option value="">-- Elegir MAC --</option>
+                            <option value="050351">MAC 050351</option>
+                            <option value="050353">MAC 050353</option>
+                            <option value="050354">MAC 050354</option>
+                            <option value="OTRO">Otro MAC (escribir clave)...</option>
+                        </select>
+                    </div>
+                    <div id="cat-mac-otro-box" style="display:none;">
+                        <label>Clave del nuevo MAC:</label>
+                        <input type="text" id="cat-mac-custom" class="text-upper" placeholder="Ej. 050352">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <label>Responsable de Módulo (RM):</label>
+                        <input type="text" id="cat-responsable" class="text-upper" placeholder="Nombre completo del Responsable de Módulo">
+                    </div>
+                    <div>
+                        <label>Responsable de la Supervisión (por defecto):</label>
+                        <input type="text" id="cat-supervision" class="text-upper" placeholder="Nombre completo de quien supervisa">
+                    </div>
+                </div>
+
+                <label style="margin-top:10px;">Lista de Funcionarios para Control de Asistencia:</label>
+                <div id="cat-staff-list"></div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                    <button type="button" class="btn btn-add" onclick="agregarFilaPersonal()">+ Agregar Funcionario</button>
+                    <button type="button" class="btn btn-save" id="btn-guardar-catalogo">💾 Guardar Personal MAC en Firebase</button>
+                </div>
+                <div id="cat-msg" class="msg-box"></div>
+            </div>
+        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -131,6 +243,13 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         let todasMinutas = [];
+
+        window.cambiarTab = function(tab) {
+            document.getElementById("view-buscador").style.display = tab === "buscador" ? "block" : "none";
+            document.getElementById("view-catalogo").style.display = tab === "catalogo" ? "block" : "none";
+            document.getElementById("btn-tab-buscador").classList.toggle("active", tab === "buscador");
+            document.getElementById("btn-tab-catalogo").classList.toggle("active", tab === "catalogo");
+        };
 
         async function cargarMinutas() {
             const cont = document.getElementById("resultados");
@@ -177,13 +296,103 @@
                     </div>
                     <div>
                         ${m.pdfUrl
-                            ? `<a href="${m.pdfUrl}" target="_blank" class="btn-open">📄 Ver / Descargar PDF</a>`
+                            ? `<a href="${m.pdfUrl}" target="_blank" class="btn btn-open">📄 Ver / Descargar PDF</a>`
                             : `<span style="font-size:0.8rem; color:#888;">Sin PDF</span>`
                         }
                     </div>
                 </div>
             `).join("");
         };
+
+        window.agregarFilaPersonal = function(nombre = "", puesto = "OET") {
+            const cont = document.getElementById("cat-staff-list");
+            const div = document.createElement("div");
+            div.className = "staff-row";
+            div.innerHTML = `
+                <input type="text" class="st-nombre text-upper" value="${nombre}" placeholder="Nombre completo del funcionario">
+                <input type="text" class="st-puesto text-upper" value="${puesto}" placeholder="Puesto (RM, OET, FM...)">
+                <button type="button" class="btn btn-del" onclick="this.parentElement.remove()">X</button>
+            `;
+            cont.appendChild(div);
+        };
+
+        window.cargarCatalogoEditor = async function() {
+            const sel = document.getElementById("cat-mac").value;
+            const otroBox = document.getElementById("cat-mac-otro-box");
+            const list = document.getElementById("cat-staff-list");
+            list.innerHTML = "";
+            document.getElementById("cat-responsable").value = "";
+            document.getElementById("cat-supervision").value = "";
+
+            if (sel === "OTRO") {
+                otroBox.style.display = "block";
+                agregarFilaPersonal("", "RM");
+                return;
+            }
+            otroBox.style.display = "none";
+            if (!sel) return;
+
+            try {
+                const snap = await getDoc(doc(db, "catalogos_mac", sel));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById("cat-responsable").value = data.responsable || "";
+                    document.getElementById("cat-supervision").value = data.firma_supervision || "";
+                    if (data.personal && data.personal.length > 0) {
+                        data.personal.forEach(p => agregarFilaPersonal(p.nombre, p.puesto));
+                    } else {
+                        agregarFilaPersonal("", "RM");
+                    }
+                } else {
+                    agregarFilaPersonal("", "RM");
+                }
+            } catch (e) {
+                console.error(e);
+                agregarFilaPersonal("", "RM");
+            }
+        };
+
+        document.getElementById("btn-guardar-catalogo").addEventListener("click", async () => {
+            const sel = document.getElementById("cat-mac").value;
+            const mac = sel === "OTRO"
+                ? document.getElementById("cat-mac-custom").value.trim().toUpperCase()
+                : sel;
+            const msg = document.getElementById("cat-msg");
+
+            if (!mac) {
+                alert("Seleccione o escriba la clave del MAC.");
+                return;
+            }
+
+            const personal = [];
+            document.querySelectorAll("#cat-staff-list .staff-row").forEach(row => {
+                const nombre = row.querySelector(".st-nombre").value.trim().toUpperCase();
+                const puesto = row.querySelector(".st-puesto").value.trim().toUpperCase();
+                if (nombre) personal.push({ nombre, puesto });
+            });
+
+            const payload = {
+                mac,
+                responsable: document.getElementById("cat-responsable").value.trim().toUpperCase(),
+                firma_supervision: document.getElementById("cat-supervision").value.trim().toUpperCase(),
+                personal,
+                actualizadoEn: new Date().toISOString()
+            };
+
+            try {
+                await setDoc(doc(db, "catalogos_mac", mac), payload);
+                msg.style.display = "block";
+                msg.style.background = "#d1fae5";
+                msg.style.color = "#065f46";
+                msg.textContent = `✅ Personal del MAC ${mac} guardado correctamente en Firebase.`;
+            } catch (e) {
+                console.error(e);
+                msg.style.display = "block";
+                msg.style.background = "#fee2e2";
+                msg.style.color = "#991b1b";
+                msg.textContent = "❌ Error al guardar el personal del MAC. Revise las reglas de Firestore.";
+            }
+        });
 
         cargarMinutas();
     </script>
