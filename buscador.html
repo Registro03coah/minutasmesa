@@ -44,6 +44,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 18px;
+            flex-wrap: wrap;
         }
         .tab-btn {
             padding: 10px 18px;
@@ -126,6 +127,7 @@
             cursor: pointer;
             font-size: 0.85rem;
         }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-open { background: #059669; color: white; text-decoration: none; display: inline-block; }
         .btn-add { background: #2563eb; color: white; }
         .btn-save { background: #d5007f; color: white; font-size: 0.95rem; padding: 11px 20px; }
@@ -138,12 +140,23 @@
             margin-bottom: 8px;
             align-items: center;
         }
+        .fb-status-pill {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #fef3c7;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
         .msg-box {
             margin-top: 12px;
-            padding: 10px;
+            padding: 11px 14px;
             border-radius: 6px;
             font-weight: bold;
             display: none;
+            word-break: break-word;
         }
     </style>
 </head>
@@ -158,8 +171,8 @@
         </div>
 
         <div class="tabs">
-            <button class="tab-btn active" id="btn-tab-buscador" onclick="cambiarTab('buscador')">📄 Buscar Minutas Guardadas</button>
-            <button class="tab-btn" id="btn-tab-catalogo" onclick="cambiarTab('catalogo')">👥 Personal MAC</button>
+            <button type="button" class="tab-btn active" id="btn-tab-buscador" onclick="cambiarTab('buscador')">📄 Buscar Minutas Guardadas</button>
+            <button type="button" class="tab-btn" id="btn-tab-catalogo" onclick="cambiarTab('catalogo')">👥 Personal MAC</button>
         </div>
 
         <!-- PESTAÑA 1: BUSCADOR -->
@@ -183,6 +196,7 @@
         <div id="view-catalogo" style="display:none;">
             <div class="card">
                 <h3 style="margin-top:0; color:#d5007f;">👥 Personal MAC — Funcionarios y Responsables</h3>
+                <div id="fb-connection-badge" class="fb-status-pill">⏳ Conectando con Firebase...</div>
                 <p style="font-size:0.86rem; color:#4b5563;">
                     Al guardar aquí, cuando elijan ese MAC en el cuestionario (<code>index.html</code>), se cargarán automáticamente el Responsable, Supervisión y la lista de asistencia.
                 </p>
@@ -220,91 +234,30 @@
 
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
                     <button type="button" class="btn btn-add" onclick="agregarFilaPersonal()">+ Agregar Funcionario</button>
-                    <button type="button" class="btn btn-save" id="btn-guardar-catalogo">💾 Guardar Personal MAC en Firebase</button>
+                    <button type="button" class="btn btn-save" id="btn-guardar-catalogo" onclick="manejarClickGuardarCatalogo()">💾 Guardar Personal MAC en Firebase</button>
                 </div>
                 <div id="cat-msg" class="msg-box"></div>
             </div>
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, doc, getDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    <script>
+        function mostrarMensajeCatalogo(bg, color, texto) {
+            const msg = document.getElementById("cat-msg");
+            msg.style.display = "block";
+            msg.style.background = bg;
+            msg.style.color = color;
+            msg.textContent = texto;
+        }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
-            authDomain: "minutasmac.firebaseapp.com",
-            projectId: "minutasmac",
-            storageBucket: "minutasmac.firebasestorage.app",
-            messagingSenderId: "93520401626",
-            appId: "1:93520401626:web:1de490a37f7c859b57c1e3"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        let todasMinutas = [];
-
-        window.cambiarTab = function(tab) {
+        function cambiarTab(tab) {
             document.getElementById("view-buscador").style.display = tab === "buscador" ? "block" : "none";
             document.getElementById("view-catalogo").style.display = tab === "catalogo" ? "block" : "none";
             document.getElementById("btn-tab-buscador").classList.toggle("active", tab === "buscador");
             document.getElementById("btn-tab-catalogo").classList.toggle("active", tab === "catalogo");
-        };
-
-        async function cargarMinutas() {
-            const cont = document.getElementById("resultados");
-            try {
-                const q = query(collection(db, "minutas"), orderBy("creadoEn", "desc"));
-                const snap = await getDocs(q);
-                todasMinutas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                filtrar();
-            } catch (e) {
-                console.error(e);
-                cont.innerHTML = "<p>No se pudieron cargar las minutas. Revise las reglas de Firestore.</p>";
-            }
         }
 
-        window.filtrar = function() {
-            const mac = document.getElementById("filter-mac").value.trim().toUpperCase();
-            const texto = document.getElementById("filter-nombre").value.trim().toUpperCase();
-            const fecha = document.getElementById("filter-fecha").value;
-            const cont = document.getElementById("resultados");
-
-            const filtradas = todasMinutas.filter(m => {
-                const matchMac = !mac || (m.mac || "").toUpperCase() === mac;
-                const matchFecha = !fecha || m.fecha === fecha;
-                const matchTexto = !texto ||
-                    (m.nombreGuardado || "").toUpperCase().includes(texto) ||
-                    (m.nombreMinuta || "").toUpperCase().includes(texto) ||
-                    (m.responsable || "").toUpperCase().includes(texto);
-                return matchMac && matchFecha && matchTexto;
-            });
-
-            if (filtradas.length === 0) {
-                cont.innerHTML = "<p>No se encontraron minutas con esos filtros.</p>";
-                return;
-            }
-
-            cont.innerHTML = filtradas.map(m => `
-                <div class="list-card">
-                    <div>
-                        <span class="badge">MAC ${m.mac || "N/A"}</span>
-                        <strong style="margin-left:8px; font-size:1rem;">${m.nombreGuardado || m.nombreMinuta || "MINUTA"}</strong>
-                        <div style="font-size:0.84rem; color:#4b5563; margin-top:4px;">
-                            Fecha: <strong>${m.fecha || "-"}</strong> • Responsable: <strong>${m.responsable || "-"}</strong>
-                        </div>
-                    </div>
-                    <div>
-                        ${m.pdfUrl
-                            ? `<a href="${m.pdfUrl}" target="_blank" class="btn btn-open">📄 Ver / Descargar PDF</a>`
-                            : `<span style="font-size:0.8rem; color:#888;">Sin PDF</span>`
-                        }
-                    </div>
-                </div>
-            `).join("");
-        };
-
-        window.agregarFilaPersonal = function(nombre = "", puesto = "OET") {
+        function agregarFilaPersonal(nombre = "", puesto = "OET") {
             const cont = document.getElementById("cat-staff-list");
             const div = document.createElement("div");
             div.className = "staff-row";
@@ -314,9 +267,9 @@
                 <button type="button" class="btn btn-del" onclick="this.parentElement.remove()">X</button>
             `;
             cont.appendChild(div);
-        };
+        }
 
-        window.cargarCatalogoEditor = async function() {
+        async function cargarCatalogoEditor() {
             const sel = document.getElementById("cat-mac").value;
             const otroBox = document.getElementById("cat-mac-otro-box");
             const list = document.getElementById("cat-staff-list");
@@ -332,69 +285,193 @@
             otroBox.style.display = "none";
             if (!sel) return;
 
-            try {
-                const snap = await getDoc(doc(db, "catalogos_mac", sel));
-                if (snap.exists()) {
-                    const data = snap.data();
-                    document.getElementById("cat-responsable").value = data.responsable || "";
-                    document.getElementById("cat-supervision").value = data.firma_supervision || "";
-                    if (data.personal && data.personal.length > 0) {
-                        data.personal.forEach(p => agregarFilaPersonal(p.nombre, p.puesto));
-                    } else {
-                        agregarFilaPersonal("", "RM");
-                    }
-                } else {
-                    agregarFilaPersonal("", "RM");
-                }
-            } catch (e) {
-                console.error(e);
+            if (window.__cargarCatalogoMACDesdeFirebase) {
+                await window.__cargarCatalogoMACDesdeFirebase(sel);
+            } else {
                 agregarFilaPersonal("", "RM");
             }
-        };
+        }
 
-        document.getElementById("btn-guardar-catalogo").addEventListener("click", async () => {
+        async function manejarClickGuardarCatalogo() {
             const sel = document.getElementById("cat-mac").value;
             const mac = sel === "OTRO"
                 ? document.getElementById("cat-mac-custom").value.trim().toUpperCase()
-                : sel;
-            const msg = document.getElementById("cat-msg");
+                : sel.trim().toUpperCase();
 
             if (!mac) {
-                alert("Seleccione o escriba la clave del MAC.");
+                mostrarMensajeCatalogo("#fee2e2", "#991b1b", "⚠️ Seleccione un MAC o escriba la clave del MAC antes de guardar.");
                 return;
             }
 
-            const personal = [];
-            document.querySelectorAll("#cat-staff-list .staff-row").forEach(row => {
-                const nombre = row.querySelector(".st-nombre").value.trim().toUpperCase();
-                const puesto = row.querySelector(".st-puesto").value.trim().toUpperCase();
-                if (nombre) personal.push({ nombre, puesto });
-            });
+            if (!window.__guardarCatalogoMACEnFirebase) {
+                mostrarMensajeCatalogo("#fef3c7", "#92400e", "⏳ Firebase aún se está cargando o hubo un error al cargar el módulo. Revise la insignia de conexión arriba.");
+                return;
+            }
 
-            const payload = {
-                mac,
-                responsable: document.getElementById("cat-responsable").value.trim().toUpperCase(),
-                firma_supervision: document.getElementById("cat-supervision").value.trim().toUpperCase(),
-                personal,
-                actualizadoEn: new Date().toISOString()
-            };
+            const btn = document.getElementById("btn-guardar-catalogo");
+            const textoOriginal = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "⏳ Guardando en Firebase...";
+            mostrarMensajeCatalogo("#fef3c7", "#92400e", `⏳ Enviando datos del MAC ${mac} a Firebase...`);
 
             try {
-                await setDoc(doc(db, "catalogos_mac", mac), payload);
-                msg.style.display = "block";
-                msg.style.background = "#d1fae5";
-                msg.style.color = "#065f46";
-                msg.textContent = `✅ Personal del MAC ${mac} guardado correctamente en Firebase.`;
-            } catch (e) {
-                console.error(e);
-                msg.style.display = "block";
-                msg.style.background = "#fee2e2";
-                msg.style.color = "#991b1b";
-                msg.textContent = "❌ Error al guardar el personal del MAC. Revise las reglas de Firestore.";
+                await window.__guardarCatalogoMACEnFirebase(mac);
+            } catch (err) {
+                mostrarMensajeCatalogo("#fee2e2", "#991b1b", `❌ Error inesperado: ${err?.message || err}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = textoOriginal;
             }
-        });
+        }
+    </script>
 
-        cargarMinutas();
+    <script type="module">
+        const badge = document.getElementById("fb-connection-badge");
+
+        try {
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js");
+            const { getFirestore, collection, getDocs, doc, getDoc, setDoc, query, orderBy } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
+                authDomain: "minutasmac.firebaseapp.com",
+                projectId: "minutasmac",
+                storageBucket: "minutasmac.firebasestorage.app",
+                messagingSenderId: "93520401626",
+                appId: "1:93520401626:web:1de490a37f7c859b57c1e3"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+
+            if (badge) {
+                badge.textContent = "✅ Firebase listo (proyecto: minutasmac)";
+                badge.style.background = "#d1fae5";
+                badge.style.color = "#065f46";
+            }
+
+            let todasMinutas = [];
+
+            async function cargarMinutas() {
+                const cont = document.getElementById("resultados");
+                try {
+                    const q = query(collection(db, "minutas"), orderBy("creadoEn", "desc"));
+                    const snap = await getDocs(q);
+                    todasMinutas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    filtrar();
+                } catch (e) {
+                    console.error(e);
+                    cont.innerHTML = `<p>No se pudieron cargar las minutas (${e?.code || e?.message || "revise reglas de Firestore"}).</p>`;
+                }
+            }
+
+            window.filtrar = function() {
+                const mac = document.getElementById("filter-mac").value.trim().toUpperCase();
+                const texto = document.getElementById("filter-nombre").value.trim().toUpperCase();
+                const fecha = document.getElementById("filter-fecha").value;
+                const cont = document.getElementById("resultados");
+
+                const filtradas = todasMinutas.filter(m => {
+                    const matchMac = !mac || (m.mac || "").toUpperCase() === mac;
+                    const matchFecha = !fecha || m.fecha === fecha;
+                    const matchTexto = !texto ||
+                        (m.nombreGuardado || "").toUpperCase().includes(texto) ||
+                        (m.nombreMinuta || "").toUpperCase().includes(texto) ||
+                        (m.responsable || "").toUpperCase().includes(texto);
+                    return matchMac && matchFecha && matchTexto;
+                });
+
+                if (filtradas.length === 0) {
+                    cont.innerHTML = "<p>No se encontraron minutas con esos filtros.</p>";
+                    return;
+                }
+
+                cont.innerHTML = filtradas.map(m => `
+                    <div class="list-card">
+                        <div>
+                            <span class="badge">MAC ${m.mac || "N/A"}</span>
+                            <strong style="margin-left:8px; font-size:1rem;">${m.nombreGuardado || m.nombreMinuta || "MINUTA"}</strong>
+                            <div style="font-size:0.84rem; color:#4b5563; margin-top:4px;">
+                                Fecha: <strong>${m.fecha || "-"}</strong> • Responsable: <strong>${m.responsable || "-"}</strong>
+                            </div>
+                        </div>
+                        <div>
+                            ${m.pdfUrl
+                                ? `<a href="${m.pdfUrl}" target="_blank" class="btn btn-open">📄 Ver / Descargar PDF</a>`
+                                : `<span style="font-size:0.8rem; color:#888;">Sin PDF</span>`
+                            }
+                        </div>
+                    </div>
+                `).join("");
+            };
+
+            window.__cargarCatalogoMACDesdeFirebase = async function(sel) {
+                try {
+                    const snap = await getDoc(doc(db, "catalogos_mac", sel));
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        document.getElementById("cat-responsable").value = data.responsable || "";
+                        document.getElementById("cat-supervision").value = data.firma_supervision || "";
+                        if (Array.isArray(data.personal) && data.personal.length > 0) {
+                            data.personal.forEach(p => agregarFilaPersonal(p.nombre, p.puesto));
+                        } else {
+                            agregarFilaPersonal("", "RM");
+                        }
+                    } else {
+                        agregarFilaPersonal("", "RM");
+                    }
+                } catch (e) {
+                    console.error(e);
+                    agregarFilaPersonal("", "RM");
+                    mostrarMensajeCatalogo("#fee2e2", "#991b1b", `⚠️ Error al leer catálogo: ${e?.code || e?.message || e}`);
+                }
+            };
+
+            window.__guardarCatalogoMACEnFirebase = async function(mac) {
+                const responsableRM = document.getElementById("cat-responsable").value.trim().toUpperCase();
+                const personal = [];
+
+                document.querySelectorAll("#cat-staff-list .staff-row").forEach(row => {
+                    const nombre = row.querySelector(".st-nombre").value.trim().toUpperCase();
+                    const puesto = row.querySelector(".st-puesto").value.trim().toUpperCase();
+                    if (nombre) personal.push({ nombre, puesto });
+                });
+
+                if (responsableRM && !personal.some(p => p.nombre === responsableRM)) {
+                    personal.unshift({ nombre: responsableRM, puesto: "RM" });
+                }
+
+                const payload = {
+                    mac,
+                    responsable: responsableRM,
+                    firma_supervision: document.getElementById("cat-supervision").value.trim().toUpperCase(),
+                    personal,
+                    actualizadoEn: new Date().toISOString()
+                };
+
+                try {
+                    await setDoc(doc(db, "catalogos_mac", mac), payload);
+                    mostrarMensajeCatalogo("#d1fae5", "#065f46", `✅ Personal del MAC ${mac} guardado correctamente en Firebase.`);
+                } catch (e) {
+                    console.error("Error guardando catálogo MAC:", e);
+                    mostrarMensajeCatalogo(
+                        "#fee2e2",
+                        "#991b1b",
+                        `❌ Error de Firebase al guardar (${e?.code || e?.message || "revise reglas de Firestore"}).`
+                    );
+                }
+            };
+
+            cargarMinutas();
+        } catch (modErr) {
+            console.error("Error cargando SDK de Firebase:", modErr);
+            if (badge) {
+                badge.textContent = "❌ Error al cargar Firebase";
+                badge.style.background = "#fee2e2";
+                badge.style.color = "#991b1b";
+            }
+            mostrarMensajeCatalogo("#fee2e2", "#991b1b", `❌ No se pudo cargar el SDK de Firebase: ${modErr?.message || modErr}`);
+        }
     </script>
 </body>
 </html>
