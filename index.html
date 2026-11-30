@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minuta de Mesa de Trabajo Semanal - MAC</title>
+    <!-- Librerías para generar y fusionar PDFs en el navegador (Opción B) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <style>
+        :root {
+            --ine-pink: #d5007f;
+            --bg-light: #f4f6f9;
+            --border-color: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: #1f2937;
+        }
+
+        /* =========================================
+           VISTA 1: CUESTIONARIO DE CAPTURA (PANTALLA)
+           ========================================= */
+        .form-wrapper {
+            max-width: 920px;
+            margin: 25px auto;
+            padding: 0 15px 60px 15px;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: white;
+            padding: 22px 28px;
+            border-radius: 12px;
+            border-bottom: 5px solid var(--ine-pink);
+            margin-bottom: 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .form-header h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.4rem;
+        }
+
+        .form-header p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #e5e7eb;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--ine-pink);
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+        @media (max-width: 650px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        .field-group { margin-bottom: 12px; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--ine-pink);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .radio-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .radio-pill input {
+            accent-color: var(--ine-pink);
+            transform: scale(1.15);
+        }
+
+        .dynamic-section {
+            margin-top: 14px;
+            padding: 14px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .dynamic-row {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover { opacity: 0.92; }
+        .btn-add { background: #2563eb; color: white; }
+        .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
+        .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
+        .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
+        .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
+
+        .actions-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .file-box {
+            border: 2px dashed var(--ine-pink);
+            background: #fdf2f8;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .text-upper { text-transform: uppercase; }
+
+        /* =========================================
+           VISTA 2: FORMATO SGC (5 HOJAS INDEPENDIENTES)
+           ========================================= */
+        #document-container {
+            display: none;
+            width: 215.9mm; /* Tamaño Carta */
+            margin: 20px auto;
+            color: #000;
+        }
+
+        #document-container.show-preview {
+            display: block;
+        }
+
+        .sheet-page {
+            background: white;
+            width: 215.9mm;
+            min-height: 279.4mm;
+            padding: 10mm 13mm;
+            margin-bottom: 18px;
+            box-shadow: 0 0 14px rgba(0,0,0,0.18);
+            page-break-after: always;
+            break-after: page;
+            position: relative;
+        }
+
+        .sheet-page:last-child {
+            page-break-after: auto;
+            break-after: auto;
+            margin-bottom: 0;
+        }
+
+        /* Encabezado SGC idéntico al de la imagen */
+        .sgc-header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .sgc-header-table td {
+            border: 1px solid #333;
+            vertical-align: middle;
+        }
+
+        .sgc-logo-cell {
+            width: 24%;
+            text-align: center;
+            padding: 4px;
+            height: 62px;
+        }
+
+        .logo-slot {
+            width: 100%;
+            height: 52px;
+            border: 1px dashed #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7.5pt;
+            color: #555;
+        }
+
+        .sgc-title-cell {
+            width: 76%;
+            text-align: center;
+            font-size: 8.5pt;
+            font-weight: bold;
+            line-height: 1.3;
+            color: #111;
+            padding: 4px 8px;
+        }
+
+        .word-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+            font-size: 8pt;
+        }
+
+        .word-table th, .word-table td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            vertical-align: middle;
+        }
+
+        .word-table th {
+            background-color: #f3f4f6 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .bg-gray {
+            background-color: #e5e7eb !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            font-weight: bold;
+        }
+
+        .asuntos-box {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            margin: 8px 0 10px 0;
+            font-size: 8pt;
+            font-weight: bold;
+            line-height: 1.35;
+        }
+
+        .asuntos-title {
+            text-align: center;
+            margin-bottom: 3px;
+        }
+
+        .section-line {
+            font-size: 8.2pt;
+            font-weight: bold;
+            margin: 8px 0 4px 0;
+        }
+
+        .check-inline {
+            display: flex;
+            justify-content: space-around;
+            font-size: 8.2pt;
+            font-weight: bold;
+            margin: 4px 0 6px 0;
+        }
+
+        .underline-val {
+            display: inline-block;
+            min-width: 34px;
+            border-bottom: 1px solid #000;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .signatures-box {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+
+        .sig-col {
+            width: 45%;
+        }
+
+        .sig-line {
+            border-top: 1px solid #000;
+            padding-top: 4px;
+        }
+
+        .footer-note {
+            font-size: 7.8pt;
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 5px 0;
+        }
+
+        /* =========================================
+           REGLAS DE IMPRESIÓN
+           ========================================= */
+        @media print {
+            body {
+                background: white;
+            }
+            .form-wrapper, .no-print {
+                display: none !important;
+            }
+            #document-container {
+                display: block !important;
+                margin: 0;
+                width: 100%;
+            }
+            .sheet-page {
+                box-shadow: none;
+                margin: 0;
+                padding: 8mm 10mm;
+                width: 100%;
+                min-height: auto;
+                page-break-after: always;
+                break-after: page;
+            }
+            .sheet-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            @page {
+                size: letter portrait;
+                margin: 8mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         VISTA 1: CUESTIONARIO DE CAPTURA
+         ========================================================= -->
+    <div class="form-wrapper" id="form-ui">
+        <div class="form-header">
+            <h1>📋 Minuta de Mesa de Trabajo Semanal - MAC</h1>
+            <p>Sistema de Gestión de la Calidad • Coahuila • Registro Federal de Electores</p>
+        </div>
+
+        <!-- DATOS GENERALES -->
+        <div class="card">
+            <h2 class="card-title">1. Datos Generales de la Reunión</h2>
+            <div class="grid-3">
+                <div class="field-group">
+                    <label>Seleccione el MAC:</label>
+                    <select id="in-mac" onchange="cargarDatosMAC()">
+                        <option value="050351">MAC 050351</option>
+                        <option value="050353">MAC 050353</option>
+                        <option value="050354">MAC 050354</option>
+                        <option value="OTRO">Otro MAC...</option>
+                    </select>
+                </div>
+                <div class="field-group" id="box-mac-otro" style="display:none;">
+                    <label>Especifique Clave MAC:</label>
+                    <input type="text" id="in-mac-custom" placeholder="Ej. 050352">
+                </div>
+                <div class="field-group">
+                    <label>Fecha de la Minuta:</label>
+                    <input type="date" id="in-fecha" onchange="actualizarSemana()">
+                </div>
+                <div class="field-group">
+                    <label>No. de Minuta:</label>
+                    <input type="number" id="in-num-minuta" value="49" oninput="actualizarSemana()">
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="field-group">
+                    <label>Nombre de la Minuta:</label>
+                    <input type="text" id="in-nombre-minuta" value="SEMANA 202649">
+                </div>
+                <div class="field-group">
+                    <label>Hora de Inicio:</label>
+                    <input type="time" id="in-hora-inicio" value="13:10">
+                </div>
+                <div class="field-group">
+                    <label>Hora de Término:</label>
+                    <input type="time" id="in-hora-fin" value="15:00">
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label>Responsable de Módulo:</label>
+                <input type="text" id="in-responsable" class="text-upper" value="NOE APOLINAR LINARES GONZALEZ">
+            </div>
+        </div>
+
+        <!-- PUNTO 1 -->
+        <div class="card">
+            <h2 class="card-title">1.- Incidencias Presentadas Durante la Semana</h2>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="p1_estado" value="NINGUNA" checked onchange="toggleSection('p1-box', false)"> NINGUNA</label>
+                <label class="radio-pill"><input type="radio" name="p1_estado" value="SI" onchange="toggleSection('p1-box', true)"> SÍ</label>
+            </div>
+            <div id="p1-box" class="dynamic-section" style="display:none;">
+                <div id="p1-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addP1Row()">+ Agregar Incidencia</button>
+            </div>
+        </div>
+
+        <!-- PUNTO 2 -->
+        <div class="card">
+            <h2 class="card-title">2.- Actualizaciones del Sistema Efectuadas Durante la Semana</h2>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="p2_estado" value="SI" checked onchange="toggleSection('p2-box', true)"> SÍ</label>
+                <label class="radio-pill"><input type="radio" name="p2_estado" value="NINGUNA" onchange="toggleSection('p2-box', false)"> NINGUNA</label>
+            </div>
+            <div id="p2-box" class="dynamic-section">
+                <div id="p2-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addP2Row()">+ Agregar Actualización</button>
+            </div>
+        </div>
+
+        <!-- PUNTO 3 -->
+        <div class="card">
+            <h2 class="card-title">3.- Fallas en el Funcionamiento del Equipo de Cómputo y/o Periféricos</h2>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="p3_estado" value="NINGUNA" checked onchange="toggleSection('p3-box', false)"> NINGUNA</label>
+                <label class="radio-pill"><input type="radio" name="p3_estado" value="SI" onchange="toggleSection('p3-box', true)"> SÍ</label>
+            </div>
+            <div id="p3-box" class="dynamic-section" style="display:none;">
+                <div id="p3-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addP3Row()">+ Agregar Falla</button>
+            </div>
+        </div>
+
+        <!-- PUNTO 4 -->
+        <div class="card">
+            <h2 class="card-title">4.- Padrón y SOGEC Actualizados</h2>
+            <div class="grid-2">
+                <div class="field-group">
+                    <label>Padrón / Corte - Fecha de Actualización:</label>
+                    <input type="text" id="in-padron" class="text-upper">
+                </div>
+                <div class="field-group">
+                    <label>SOGEC / Remesa - Fecha de Actualización:</label>
+                    <input type="text" id="in-sogec" class="text-upper">
+                </div>
+            </div>
+        </div>
+
+        <!-- PUNTO 5 -->
+        <div class="card">
+            <h2 class="card-title">Cartografía — 5.- CIF-05 Generadas</h2>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="p5_estado" value="NO" checked onchange="toggleSection('p5-box', false)"> NO</label>
+                <label class="radio-pill"><input type="radio" name="p5_estado" value="SI" onchange="toggleSection('p5-box', true)"> SÍ</label>
+            </div>
+            <div id="p5-box" class="dynamic-section" style="display:none;">
+                <div id="p5-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addP5Row()">+ Agregar CIF-05</button>
+            </div>
+        </div>
+
+        <!-- PUNTO 6 Y DEPURACIÓN -->
+        <div class="card">
+            <h2 class="card-title">6.- Ciudadano en Situación de Calle y Depuración</h2>
+            <label>¿Se atendió algún ciudadano en situación de calle?</label>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="p6_calle" value="NO" checked> NO</label>
+                <label class="radio-pill"><input type="radio" name="p6_calle" value="SI"> SÍ</label>
+            </div>
+            <hr style="border:0; border-top:1px solid #eee; margin:14px 0;">
+            <label>Depuración (Indicar Folio y Fecha de Solicitud Individual / Proceso en el que se encuentra):</label>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="dep_estado" value="NO" checked onchange="toggleSection('dep-box', false)"> Sin movimientos</label>
+                <label class="radio-pill"><input type="radio" name="dep_estado" value="SI" onchange="toggleSection('dep-box', true)"> Capturar Depuración</label>
+            </div>
+            <div id="dep-box" class="dynamic-section" style="display:none;">
+                <div id="dep-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addDepRow()">+ Agregar Fila Depuración</button>
+            </div>
+        </div>
+
+        <!-- SUPERVISIONES -->
+        <div class="card">
+            <h2 class="card-title">Supervisiones a Módulo Realizadas Durante la Semana</h2>
+            <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="sup_estado" value="SI" checked onchange="toggleSection('sup-box', true)"> SÍ</label>
+                <label class="radio-pill"><input type="radio" name="sup_estado" value="NO" onchange="toggleSection('sup-box', false)"> NO</label>
+            </div>
+            <div id="sup-box" class="dynamic-section">
+                <div class="field-group">
+                    <label>Área que supervisó:</label>
+                    <div class="radio-group">
+                        <label class="radio-pill"><input type="radio" name="sup_area" value="ESTATAL"> Vocalía Estatal</label>
+                        <label class="radio-pill"><input type="radio" name="sup_area" value="DISTRITAL"> Vocalía Distrital</label>
+                        <label class="radio-pill"><input type="radio" name="sup_area" value="JEFA" checked> Jefa de Oficina</label>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label>Incidencias observadas durante la supervisión:</label>
+                        <textarea id="in-sup-incidencias" class="text-upper"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Seguimiento:</label>
+                        <textarea id="in-sup-seguimiento" class="text-upper"></textarea>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Nombre del Responsable de la Supervisión:</label>
+                    <input type="text" id="in-sup-nombre" class="text-upper" placeholder="Nombre completo">
+                </div>
+            </div>
+        </div>
+
+        <!-- PUNTO 7: COMPROMISOS -->
+        <div class="card">
+            <h2 class="card-title">7.- Compromisos Adoptados en la Mesa de Trabajo Semanal</h2>
+            <div class="grid-2">
+                <div class="field-group">
+                    <label>Compromiso / Acuerdo (Columna Izquierda):</label>
+                    <textarea id="in-comp-1" class="text-upper"></textarea>
+                </div>
+                <div class="field-group">
+                    <label>Compromiso / Acuerdo (Columna Derecha):</label>
+                    <textarea id="in-comp-2" class="text-upper"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROL DE ASISTENCIA -->
+        <div class="card">
+            <h2 class="card-title">Control de Asistencia (Para Firma Autógrafa)</h2>
+            <div id="asistencia-rows"></div>
+            <button type="button" class="btn btn-add" onclick="addAsistenciaRow()">+ Agregar Funcionario</button>
+        </div>
+
+        <!-- ANEXO PDF -->
+        <div class="card">
+            <h2 class="card-title">📎 Anexar Reporte y Evidencias (PDF)</h2>
+            <p style="font-size:0.85rem; color:#4b5563;">
+                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo automáticamente al descargar.
+            </p>
+            <div class="file-box">
+                <input type="file" id="in-anexo-pdf" accept="application/pdf">
+                <div id="file-info" style="margin-top:8px; font-size:0.85rem; color:#be185d; font-weight:bold;"></div>
+            </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="actions-bar">
+            <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">👁️ Vista Previa (5 Hojas)</button>
+            <button type="button" class="btn btn-print" onclick="imprimirDirecto()">🖨️ Imprimir / Guardar PDF</button>
+            <button type="button" class="btn btn-pdf" onclick="descargarPDFUnificado()">📥 Descargar PDF Completo + Anexo</button>
+        </div>
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+
+    <!-- =========================================================
+         VISTA 2: FORMATO SGC DIVIDIDO EN 5 HOJAS INDEPENDIENTES
+         ========================================================= -->
+    <div id="document-container">
+        <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+            <span>📄 Vista previa de las 5 hojas con encabezado SGC en cada página</span>
+            <div>
+                <button class="btn btn-print" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()">🖨️ Imprimir ahora</button>
+                <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">✖ Volver al Cuestionario</button>
+            </div>
+        </div>
+
+        <!-- ================= HOJA 1 ================= -->
+        <div class="sheet-page" id="page-1">
+            <!-- Encabezado SGC -->
+            <table class="sgc-header-table">
+                <tr>
+                    <td class="sgc-logo-cell">
+                        <div class="logo-slot">
+                            <!-- Reemplaza con <img src="logo-ine.png" style="max-height:48px;"> en GitHub -->
+                            [LOGO INE]
+                        </div>
+                    </td>
+                    <td class="sgc-title-cell">
+                        INSTITUTO NACIONAL ELECTORAL<br>
+                        COAHUILA<br>
+                        SISTEMA DE GESTIÓN DE LA CALIDAD<br>
+                        MINUTA DE MESA DE TRABAJO SEMANAL EN MAC
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Datos Generales -->
+            <table class="word-table">
+                <tr>
+                    <td class="bg-gray" style="width:14%;">Fecha</td>
+                    <td style="width:18%; text-align:center; font-weight:bold;" id="out-fecha"></td>
+                    <td class="bg-gray" style="width:20%;">Responsable de Módulo</td>
+                    <td colspan="3" style="font-weight:bold;" id="out-responsable"></td>
+                </tr>
+                <tr>
+                    <td class="bg-gray">Hora de Inicio</td>
+                    <td style="text-align:center; font-weight:bold;" id="out-hora-inicio"></td>
+                    <td class="bg-gray">Lugar</td>
+                    <td colspan="3" style="font-weight:bold;" id="out-lugar"></td>
+                </tr>
+                <tr>
+                    <td class="bg-gray">Hora de Término</td>
+                    <td style="text-align:center; font-weight:bold;" id="out-hora-fin"></td>
+                    <td class="bg-gray">No. de Minuta</td>
+                    <td style="width:10%; text-align:center; font-weight:bold;" id="out-num-minuta"></td>
+                    <td class="bg-gray" style="width:16%;">Nombre de la Minuta</td>
+                    <td style="width:22%; text-align:center; font-weight:bold;" id="out-nombre-minuta"></td>
+                </tr>
+            </table>
+
+            <div class="section-line">ASUNTOS TRATADOS:</div>
+            <div class="asuntos-box">
+                <div class="asuntos-title">MESA DE TRABAJO SEMANAL.</div>
+                -SE REALIZO EL ARQUEO.<br>
+                -SE NORMALIZO LA ENTREGA DE CREDENCIAL EN TIEMPO Y FORMA.<br>
+                -SE REALIZO LA VALIDACIÓN DE LAS CREDENCIALES DEVUELTAS A LA ENTREGA DE LA SEMANA.
+            </div>
+
+            <!-- 1.- INCIDENCIAS -->
+            <div class="section-line">1.- INCIDENCIAS PRESENTADAS DURANTE LA SEMANA</div>
+            <div class="check-inline">
+                <span>SI <span class="underline-val" id="out-p1-si"></span></span>
+                <span>NINGUNA <span class="underline-val" id="out-p1-no">X</span></span>
+            </div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:14%;">Modulo inhabilitado (si o no)</th>
+                        <th style="width:16%;">Día o período de la incidencia</th>
+                        <th style="width:14%;">Caso CAU</th>
+                        <th style="width:28%;">Descripción de la problemática</th>
+                        <th style="width:28%;">Solución o situación actual</th>
+                    </tr>
+                </thead>
+                <tbody id="out-p1-tbody">
+                    <tr><td style="height:22px;"></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+
+            <!-- 2.- ACTUALIZACIONES -->
+            <div class="section-line">2.- ACTUALIZACIONES DEL SISTEMA EFECTUADAS DURANTE LA SEMANA</div>
+            <div class="check-inline">
+                <span>SI <span class="underline-val" id="out-p2-si">X</span></span>
+                <span>NINGUNA <span class="underline-val" id="out-p2-no"></span></span>
+            </div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:14%;">FECHA</th>
+                        <th style="width:26%;">SCRIPT ADMINISTRATIVO</th>
+                        <th style="width:14%;">VERSIÓN</th>
+                        <th style="width:18%;">OTRO</th>
+                        <th style="width:28%;">OBSERVACIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="out-p2-tbody">
+                    <tr><td style="height:22px;"></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+
+            <!-- 3.- FALLAS -->
+            <div class="section-line">3.- FALLAS EN EL FUNCIONAMIENTO DEL EQUIPO DE CÓMPUTO Y/O PERIFÉRICOS</div>
+            <div class="check-inline">
+                <span>SI <span class="underline-val" id="out-p3-si"></span></span>
+                <span>NINGUNA <span class="underline-val" id="out-p3-no">X</span></span>
+            </div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:16%;">FECHA</th>
+                        <th style="width:24%;">EQUIPO</th>
+                        <th style="width:32%;">TIPO DE FALLA</th>
+                        <th style="width:28%;">INSTANCIA QUE RESOLVIÓ LA FALLA</th>
+                    </tr>
+                </thead>
+                <tbody id="out-p3-tbody">
+                    <tr><td style="height:22px;"></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= HOJA 2 ================= -->
+        <div class="sheet-page" id="page-2">
+            <!-- Encabezado SGC -->
+            <table class="sgc-header-table">
+                <tr>
+                    <td class="sgc-logo-cell">
+                        <div class="logo-slot">[LOGO INE]</div>
+                    </td>
+                    <td class="sgc-title-cell">
+                        INSTITUTO NACIONAL ELECTORAL<br>
+                        COAHUILA<br>
+                        SISTEMA DE GESTIÓN DE LA CALIDAD<br>
+                        MINUTA DE MESA DE TRABAJO SEMANAL EN MAC
+                    </td>
+                </tr>
+            </table>
+
+            <!-- 4.- PADRÓN Y SOGEC -->
+            <div class="section-line">4.- PADRÓN Y SOGEC ACTUALIZADOS</div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:50%;">PADRON/ CORTE - FECHA DE ACTUALIZACIÓN</th>
+                        <th style="width:50%;">SOGEC/ REMESA- FECHA DE ACTUALIZACIÓN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align:center; height:26px;" id="out-padron"></td>
+                        <td style="text-align:center;" id="out-sogec"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- CARTOGRAFÍA / 5.- CIF-05 -->
+            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:14px;">CARTOGRAFÍA</div>
+            <div class="section-line">5.- CIF-05 GENERADAS</div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:20%;">FECHA DE CAPTURA</th>
+                        <th style="width:26%;">SECCIÓN/MANZANA(APROX)</th>
+                        <th style="width:22%;">SE REPORTÓ AL VOCAL SI/NO</th>
+                        <th style="width:32%;">SITUACIÓN ACTUAL DEL TRÁMITE</th>
+                    </tr>
+                </thead>
+                <tbody id="out-p5-tbody">
+                    <tr><td style="height:26px;"></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+
+            <!-- 6.- SITUACIÓN DE CALLE -->
+            <div class="section-line" style="margin-top:16px;">6.- SE ATENDIÓ ALGUN CIUDADANO EN SITUACIÓN DE CALLE</div>
+            <div class="check-inline" style="margin:10px 0 18px 0;">
+                <span>SI <span class="underline-val" id="out-p6-si"></span></span>
+                <span>NO <span class="underline-val" id="out-p6-no">X</span></span>
+            </div>
+
+            <!-- DEPURACIÓN -->
+            <div class="section-line" style="text-align:center; text-decoration:underline;">DEPURACIÓN</div>
+            <div class="section-line" style="text-align:center;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL/ PROCESO EN EL QUE SE ENCUENTRA</div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">DPI</th>
+                        <th style="width:22%;">USI</th>
+                        <th style="width:26%;">DOMICILIO IRREGULAR</th>
+                        <th style="width:30%;">OBSERVACIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="out-dep-tbody">
+                    <tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>
+                    <tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= HOJA 3 ================= -->
+        <div class="sheet-page" id="page-3">
+            <!-- Encabezado SGC -->
+            <table class="sgc-header-table">
+                <tr>
+                    <td class="sgc-logo-cell">
+                        <div class="logo-slot">[LOGO INE]</div>
+                    </td>
+                    <td class="sgc-title-cell">
+                        INSTITUTO NACIONAL ELECTORAL<br>
+                        COAHUILA<br>
+                        SISTEMA DE GESTIÓN DE LA CALIDAD<br>
+                        MINUTA DE MESA DE TRABAJO SEMANAL EN MAC
+                    </td>
+                </tr>
+            </table>
+
+            <div class="section-line" style="text-align:center; margin-top:10px;">SUPERVISIONES A MÓDULO REALIZADAS DURANTE LA SEMANA</div>
+            <div class="check-inline" style="margin:10px 0;">
+                <span>SI <span class="underline-val" id="out-sup-si">X</span></span>
+                <span>NO <span class="underline-val" id="out-sup-no"></span></span>
+            </div>
+
+            <div class="section-line" style="margin-top:12px;">AREA QUE SUPERVISÓ:</div>
+            <div class="check-inline" style="margin:8px 0 14px 0;">
+                <span>VOCALÍA ESTATAL <span class="underline-val" id="out-area-est"></span></span>
+                <span>VOCALÍA DISTRITAL <span class="underline-val" id="out-area-dis"></span></span>
+                <span>JEFA DE OFICINA <span class="underline-val" id="out-area-jef">X</span></span>
+            </div>
+
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:50%;">INCIDENCIAS OBSERVADAS DURANTE LA SUPERVISIÓN</th>
+                        <th style="width:50%;">SEGUIMIENTO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="vertical-align:top; min-height:130px; height:130px; white-space:pre-line; padding:8px;" id="out-sup-inc"></td>
+                        <td style="vertical-align:top; min-height:130px; height:130px; white-space:pre-line; padding:8px;" id="out-sup-seg"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="signatures-box">
+                <div class="sig-col">
+                    <div style="height:36px; font-weight:normal;" id="out-firma-sup-nombre"></div>
+                    <div class="sig-line">RESPONSABLE DE LA SUPERVISIÓN<br>NOMBRE Y FIRMA</div>
+                </div>
+                <div class="sig-col">
+                    <div style="height:36px; font-weight:normal;" id="out-firma-rm-nombre"></div>
+                    <div class="sig-line">RESPONSABLE DE MÓDULO<br>NOMBRE Y FIRMA</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HOJA 4 ================= -->
+        <div class="sheet-page" id="page-4">
+            <!-- Encabezado SGC -->
+            <table class="sgc-header-table">
+                <tr>
+                    <td class="sgc-logo-cell">
+                        <div class="logo-slot">[LOGO INE]</div>
+                    </td>
+                    <td class="sgc-title-cell">
+                        INSTITUTO NACIONAL ELECTORAL<br>
+                        COAHUILA<br>
+                        SISTEMA DE GESTIÓN DE LA CALIDAD<br>
+                        MINUTA DE MESA DE TRABAJO SEMANAL EN MAC
+                    </td>
+                </tr>
+            </table>
+
+            <div class="section-line" style="text-align:center; margin-top:12px; margin-bottom:10px;">7.- COMPROMISOS ADOPTADOS EN LA MESA DE TRABAJO SEMANAL</div>
+            <table class="word-table">
+                <tbody>
+                    <tr>
+                        <td style="width:50%; vertical-align:top; height:120px; white-space:pre-line; padding:8px;" id="out-comp-1"></td>
+                        <td style="width:50%; vertical-align:top; height:120px; white-space:pre-line; padding:8px;" id="out-comp-2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= HOJA 5: CONTROL DE ASISTENCIA ================= -->
+        <div class="sheet-page" id="page-5">
+            <!-- Encabezado SGC -->
+            <table class="sgc-header-table">
+                <tr>
+                    <td class="sgc-logo-cell">
+                        <div class="logo-slot">[LOGO INE]</div>
+                    </td>
+                    <td class="sgc-title-cell">
+                        INSTITUTO NACIONAL ELECTORAL<br>
+                        COAHUILA<br>
+                        SISTEMA DE GESTIÓN DE LA CALIDAD<br>
+                        MINUTA DE MESA DE TRABAJO SEMANAL EN MAC
+                    </td>
+                </tr>
+            </table>
+
+            <div class="section-line" style="margin-top:12px;">CONTROL DE ASISTENCIA:</div>
+            <table class="word-table">
+                <thead>
+                    <tr>
+                        <th style="width:46%;">NOMBRE</th>
+                        <th style="width:14%;">PUESTO</th>
+                        <th style="width:40%;">FIRMA DE ASISTENCIA</th>
+                    </tr>
+                </thead>
+                <tbody id="out-asistencia-tbody"></tbody>
+            </table>
+
+            <div class="footer-note">
+                Anexar el Reporte “SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS” y la documentación evidencia de cada uno de los Procesos Sustantivos
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LÓGICA JAVASCRIPT
+         ========================================================= -->
+    <script>
+        const PLANTILLAS_MAC = {
+            "050351": {
+                responsable: "NOE APOLINAR LINARES GONZALEZ",
+                personal: [
+                    { nombre: "NOE APOLINAR LINARES GONZALEZ", puesto: "RM" },
+                    { nombre: "BRENDA AZUCENA MARTINEZ GOMEZ", puesto: "OET" },
+                    { nombre: "CLAUDIA VARELA CERNA", puesto: "OET" },
+                    { nombre: "YADIRA YANETH ROBLES RIVERA", puesto: "OET" },
+                    { nombre: "LUISA IRAZEMA MARTINEZ CRUZ", puesto: "OET" },
+                    { nombre: "JORGE PANAYIOTIS BRIÑAS GARCIA", puesto: "DMI" },
+                    { nombre: "ELIZABETH MELENDEZ RIOS", puesto: "OET" },
+                    { nombre: "BERTHINA SANCHEZ CORONADO", puesto: "AAC" }
+                ]
+            },
+            "050353": {
+                responsable: "RESPONSABLE MAC 050353",
+                personal: [
+                    { nombre: "RESPONSABLE MAC 050353", puesto: "RM" },
+                    { nombre: "FUNCIONARIO 1", puesto: "OET" },
+                    { nombre: "FUNCIONARIO 2", puesto: "OET" }
+                ]
+            },
+            "050354": {
+                responsable: "RESPONSABLE MAC 050354",
+                personal: [
+                    { nombre: "RESPONSABLE MAC 050354", puesto: "RM" },
+                    { nombre: "FUNCIONARIO 1", puesto: "OET" },
+                    { nombre: "FUNCIONARIO 2", puesto: "OET" }
+                ]
+            }
+        };
+
+        window.onload = function() {
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('in-fecha').value = hoy;
+            actualizarSemana();
+            cargarDatosMAC();
+            addP2Row("25/11/2026", "REENVIO_NEC", "6.6-5.5", "", "");
+        };
+
+        function actualizarSemana() {
+            const fechaVal = document.getElementById('in-fecha').value;
+            const numMin = document.getElementById('in-num-minuta').value || "00";
+            const anio = fechaVal ? fechaVal.split('-')[0] : new Date().getFullYear();
+            document.getElementById('in-nombre-minuta').value = `SEMANA ${anio}${numMin.toString().padStart(2, '0')}`;
+        }
+
+        function cargarDatosMAC() {
+            const mac = document.getElementById('in-mac').value;
+            const boxOtro = document.getElementById('box-mac-otro');
+            const contAsistencia = document.getElementById('asistencia-rows');
+            contAsistencia.innerHTML = "";
+
+            if (mac === "OTRO") {
+                boxOtro.style.display = "block";
+                document.getElementById('in-responsable').value = "";
+                addAsistenciaRow("", "RM");
+                return;
+            } else {
+                boxOtro.style.display = "none";
+            }
+
+            const data = PLANTILLAS_MAC[mac];
+            if (data) {
+                document.getElementById('in-responsable').value = data.responsable;
+                data.personal.forEach(p => addAsistenciaRow(p.nombre, p.puesto));
+            }
+        }
+
+        function toggleSection(id, show) {
+            const el = document.getElementById(id);
+            el.style.display = show ? 'block' : 'none';
+            if (show) {
+                if (id === 'p1-box' && document.getElementById('p1-rows').children.length === 0) addP1Row();
+                if (id === 'p2-box' && document.getElementById('p2-rows').children.length === 0) addP2Row();
+                if (id === 'p3-box' && document.getElementById('p3-rows').children.length === 0) addP3Row();
+                if (id === 'p5-box' && document.getElementById('p5-rows').children.length === 0) addP5Row();
+                if (id === 'dep-box' && document.getElementById('dep-rows').children.length === 0) addDepRow();
+            }
+        }
+
+        function addP1Row() {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.innerHTML = `
+                <div class="grid-3">
+                    <div><label>Módulo inhabilitado:</label><select class="p1-inh"><option value="NO">NO</option><option value="SI">SÍ</option></select></div>
+                    <div><label>Día o período:</label><input type="text" class="p1-dia text-upper"></div>
+                    <div><label>Caso CAU:</label><input type="text" class="p1-cau text-upper"></div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div><label>Descripción de la problemática:</label><input type="text" class="p1-desc text-upper"></div>
+                    <div><label>Solución o situación actual:</label><input type="text" class="p1-sol text-upper"></div>
+                </div>
+                <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            document.getElementById('p1-rows').appendChild(div);
+        }
+
+        function addP2Row(f="", s="", v="", o="", obs="") {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.innerHTML = `
+                <div class="grid-3">
+                    <div><label>Fecha:</label><input type="text" class="p2-fecha text-upper" value="${f}"></div>
+                    <div><label>Script Administrativo:</label><input type="text" class="p2-script text-upper" value="${s}"></div>
+                    <div><label>Versión:</label><input type="text" class="p2-ver text-upper" value="${v}"></div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div><label>Otro:</label><input type="text" class="p2-otro text-upper" value="${o}"></div>
+                    <div><label>Observaciones:</label><input type="text" class="p2-obs text-upper" value="${obs}"></div>
+                </div>
+                <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            document.getElementById('p2-rows').appendChild(div);
+        }
+
+        function addP3Row() {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.innerHTML = `
+                <div class="grid-2">
+                    <div><label>Fecha:</label><input type="text" class="p3-fecha text-upper"></div>
+                    <div><label>Equipo:</label><input type="text" class="p3-equipo text-upper"></div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div><label>Tipo de Falla:</label><input type="text" class="p3-falla text-upper"></div>
+                    <div><label>Instancia que resolvió:</label><input type="text" class="p3-inst text-upper"></div>
+                </div>
+                <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            document.getElementById('p3-rows').appendChild(div);
+        }
+
+        function addP5Row() {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.innerHTML = `
+                <div class="grid-2">
+                    <div><label>Fecha de Captura:</label><input type="text" class="p5-fecha text-upper"></div>
+                    <div><label>Sección / Manzana (Aprox):</label><input type="text" class="p5-sec text-upper"></div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div><label>¿Se reportó al Vocal? (SI/NO):</label><select class="p5-rep"><option value="SI">SÍ</option><option value="NO">NO</option></select></div>
+                    <div><label>Situación actual del trámite:</label><input type="text" class="p5-sit text-upper"></div>
+                </div>
+                <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            document.getElementById('p5-rows').appendChild(div);
+        }
+
+        function addDepRow() {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.innerHTML = `
+                <div class="grid-2">
+                    <div><label>DPI:</label><input type="text" class="dep-dpi text-upper"></div>
+                    <div><label>USI:</label><input type="text" class="dep-usi text-upper"></div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div><label>Domicilio Irregular:</label><input type="text" class="dep-dom text-upper"></div>
+                    <div><label>Observaciones:</label><input type="text" class="dep-obs text-upper"></div>
+                </div>
+                <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            document.getElementById('dep-rows').appendChild(div);
+        }
+
+        function addAsistenciaRow(nombre = "", puesto = "OET") {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.style.padding = '8px 12px';
+            div.innerHTML = `
+                <div style="display:grid; grid-template-columns: 3fr 1fr auto; gap:10px; align-items:center;">
+                    <input type="text" class="asis-nombre text-upper" value="${nombre}" placeholder="Nombre completo">
+                    <input type="text" class="asis-puesto text-upper" value="${puesto}" placeholder="Puesto">
+                    <button type="button" class="btn btn-remove" style="margin:0;" onclick="this.parentElement.parentElement.remove()">X</button>
+                </div>
+            `;
+            document.getElementById('asistencia-rows').appendChild(div);
+        }
+
+        document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const info = document.getElementById('file-info');
+            info.textContent = file ? `✅ Archivo listo: ${file.name} (${(file.size / 1024).toFixed(1)} KB)` : "";
+        });
+
+        function formatearFechaMX(fechaISO) {
+            if (!fechaISO) return "";
+            const parts = fechaISO.split('-');
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function poblarPlantilla() {
+            const macSelect = document.getElementById('in-mac').value;
+            const macFinal = macSelect === "OTRO" ? document.getElementById('in-mac-custom').value : macSelect;
+            const resp = document.getElementById('in-responsable').value.toUpperCase();
+
+            document.getElementById('out-fecha').textContent = formatearFechaMX(document.getElementById('in-fecha').value);
+            document.getElementById('out-responsable').textContent = resp;
+            document.getElementById('out-hora-inicio').textContent = document.getElementById('in-hora-inicio').value + " horas";
+            document.getElementById('out-hora-fin').textContent = document.getElementById('in-hora-fin').value + " horas";
+            document.getElementById('out-lugar').textContent = "MAC: " + macFinal.toUpperCase();
+            document.getElementById('out-num-minuta').textContent = document.getElementById('in-num-minuta').value;
+            document.getElementById('out-nombre-minuta').textContent = document.getElementById('in-nombre-minuta').value.toUpperCase();
+
+            // Punto 1
+            const p1Est = document.querySelector('input[name="p1_estado"]:checked').value;
+            document.getElementById('out-p1-si').textContent = p1Est === "SI" ? "X" : "";
+            document.getElementById('out-p1-no').textContent = p1Est === "NINGUNA" ? "X" : "";
+            const p1Tbody = document.getElementById('out-p1-tbody');
+            p1Tbody.innerHTML = "";
+            if (p1Est === "SI") {
+                document.querySelectorAll('#p1-rows .dynamic-row').forEach(r => {
+                    p1Tbody.innerHTML += `<tr>
+                        <td style="text-align:center;">${r.querySelector('.p1-inh').value}</td>
+                        <td style="text-align:center;">${r.querySelector('.p1-dia').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p1-cau').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.p1-desc').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.p1-sol').value.toUpperCase()}</td>
+                    </tr>`;
+                });
+            }
+            if (p1Tbody.innerHTML === "") p1Tbody.innerHTML = `<tr><td style="height:22px;"></td><td></td><td></td><td></td><td></td></tr>`;
+
+            // Punto 2
+            const p2Est = document.querySelector('input[name="p2_estado"]:checked').value;
+            document.getElementById('out-p2-si').textContent = p2Est === "SI" ? "X" : "";
+            document.getElementById('out-p2-no').textContent = p2Est === "NINGUNA" ? "X" : "";
+            const p2Tbody = document.getElementById('out-p2-tbody');
+            p2Tbody.innerHTML = "";
+            if (p2Est === "SI") {
+                document.querySelectorAll('#p2-rows .dynamic-row').forEach(r => {
+                    p2Tbody.innerHTML += `<tr>
+                        <td style="text-align:center;">${r.querySelector('.p2-fecha').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p2-script').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p2-ver').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p2-otro').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.p2-obs').value.toUpperCase()}</td>
+                    </tr>`;
+                });
+            }
+            if (p2Tbody.innerHTML === "") p2Tbody.innerHTML = `<tr><td style="height:22px;"></td><td></td><td></td><td></td><td></td></tr>`;
+
+            // Punto 3
+            const p3Est = document.querySelector('input[name="p3_estado"]:checked').value;
+            document.getElementById('out-p3-si').textContent = p3Est === "SI" ? "X" : "";
+            document.getElementById('out-p3-no').textContent = p3Est === "NINGUNA" ? "X" : "";
+            const p3Tbody = document.getElementById('out-p3-tbody');
+            p3Tbody.innerHTML = "";
+            if (p3Est === "SI") {
+                document.querySelectorAll('#p3-rows .dynamic-row').forEach(r => {
+                    p3Tbody.innerHTML += `<tr>
+                        <td style="text-align:center;">${r.querySelector('.p3-fecha').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p3-equipo').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.p3-falla').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p3-inst').value.toUpperCase()}</td>
+                    </tr>`;
+                });
+            }
+            if (p3Tbody.innerHTML === "") p3Tbody.innerHTML = `<tr><td style="height:22px;"></td><td></td><td></td><td></td></tr>`;
+
+            // Punto 4
+            document.getElementById('out-padron').textContent = document.getElementById('in-padron').value.toUpperCase();
+            document.getElementById('out-sogec').textContent = document.getElementById('in-sogec').value.toUpperCase();
+
+            // Punto 5
+            const p5Est = document.querySelector('input[name="p5_estado"]:checked').value;
+            const p5Tbody = document.getElementById('out-p5-tbody');
+            p5Tbody.innerHTML = "";
+            if (p5Est === "SI") {
+                document.querySelectorAll('#p5-rows .dynamic-row').forEach(r => {
+                    p5Tbody.innerHTML += `<tr>
+                        <td style="text-align:center;">${r.querySelector('.p5-fecha').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p5-sec').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.p5-rep').value}</td>
+                        <td>${r.querySelector('.p5-sit').value.toUpperCase()}</td>
+                    </tr>`;
+                });
+            }
+            if (p5Tbody.innerHTML === "") p5Tbody.innerHTML = `<tr><td style="height:26px;"></td><td></td><td></td><td></td></tr>`;
+
+            // Punto 6
+            const p6Calle = document.querySelector('input[name="p6_calle"]:checked').value;
+            document.getElementById('out-p6-si').textContent = p6Calle === "SI" ? "X" : "";
+            document.getElementById('out-p6-no').textContent = p6Calle === "NO" ? "X" : "";
+
+            // Depuración
+            const depEst = document.querySelector('input[name="dep_estado"]:checked').value;
+            const depTbody = document.getElementById('out-dep-tbody');
+            depTbody.innerHTML = "";
+            if (depEst === "SI") {
+                document.querySelectorAll('#dep-rows .dynamic-row').forEach(r => {
+                    depTbody.innerHTML += `<tr>
+                        <td style="text-align:center;">${r.querySelector('.dep-dpi').value.toUpperCase()}</td>
+                        <td style="text-align:center;">${r.querySelector('.dep-usi').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.dep-dom').value.toUpperCase()}</td>
+                        <td>${r.querySelector('.dep-obs').value.toUpperCase()}</td>
+                    </tr>`;
+                });
+            }
+            if (depTbody.innerHTML === "") {
+                depTbody.innerHTML = `<tr><td style="height:24px;"></td><td></td><td></td><td></td></tr><tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>`;
+            }
+
+            // Supervisiones
+            const supEst = document.querySelector('input[name="sup_estado"]:checked').value;
+            document.getElementById('out-sup-si').textContent = supEst === "SI" ? "X" : "";
+            document.getElementById('out-sup-no').textContent = supEst === "NO" ? "X" : "";
+
+            if (supEst === "SI") {
+                const area = document.querySelector('input[name="sup_area"]:checked').value;
+                document.getElementById('out-area-est').textContent = area === "ESTATAL" ? "X" : "";
+                document.getElementById('out-area-dis').textContent = area === "DISTRITAL" ? "X" : "";
+                document.getElementById('out-area-jef').textContent = area === "JEFA" ? "X" : "";
+                document.getElementById('out-sup-inc').textContent = document.getElementById('in-sup-incidencias').value.toUpperCase();
+                document.getElementById('out-sup-seg').textContent = document.getElementById('in-sup-seguimiento').value.toUpperCase();
+                document.getElementById('out-firma-sup-nombre').textContent = document.getElementById('in-sup-nombre').value.toUpperCase();
+            } else {
+                document.getElementById('out-area-est').textContent = "";
+                document.getElementById('out-area-dis').textContent = "";
+                document.getElementById('out-area-jef').textContent = "";
+                document.getElementById('out-sup-inc').textContent = "";
+                document.getElementById('out-sup-seg').textContent = "";
+                document.getElementById('out-firma-sup-nombre').textContent = "";
+            }
+            document.getElementById('out-firma-rm-nombre').textContent = resp;
+
+            // Punto 7 Compromisos
+            document.getElementById('out-comp-1').textContent = document.getElementById('in-comp-1').value.toUpperCase();
+            document.getElementById('out-comp-2').textContent = document.getElementById('in-comp-2').value.toUpperCase();
+
+            // Asistencia con espacio amplio para firma autógrafa
+            const asisTbody = document.getElementById('out-asistencia-tbody');
+            asisTbody.innerHTML = "";
+            document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
+                const nom = r.querySelector('.asis-nombre').value.toUpperCase();
+                const pue = r.querySelector('.asis-puesto').value.toUpperCase();
+                if (nom.trim() !== "") {
+                    asisTbody.innerHTML += `<tr>
+                        <td style="font-weight:bold; padding:10px 6px;">${nom}</td>
+                        <td style="text-align:center; font-weight:bold; padding:10px 6px;">${pue}</td>
+                        <td style="height:34px; padding:10px 6px;"></td>
+                    </tr>`;
+                }
+            });
+        }
+
+        function generarVistaPrevia() {
+            poblarPlantilla();
+            document.getElementById('form-ui').style.display = 'none';
+            document.getElementById('document-container').classList.add('show-preview');
+            window.scrollTo(0, 0);
+        }
+
+        function cerrarVistaPrevia() {
+            document.getElementById('document-container').classList.remove('show-preview');
+            document.getElementById('form-ui').style.display = 'block';
+        }
+
+        function imprimirDirecto() {
+            poblarPlantilla();
+            window.print();
+        }
+
+        // GENERAR PDF DE LAS 5 HOJAS Y FUSIONARLO CON EL ANEXO
+        async function descargarPDFUnificado() {
+            const status = document.getElementById('status-msg');
+            status.style.display = 'block';
+            status.style.background = '#fef3c7';
+            status.style.color = '#92400e';
+            status.textContent = '⏳ Generando las 5 hojas de la minuta y fusionando anexo...';
+
+            poblarPlantilla();
+            const pages = document.querySelectorAll('#document-container .sheet-page');
+            const docContainer = document.getElementById('document-container');
+            const wasHidden = !docContainer.classList.contains('show-preview');
+            if (wasHidden) docContainer.classList.add('show-preview');
+
+            try {
+                const { PDFDocument } = PDFLib;
+                const finalPdf = await PDFDocument.create();
+
+                for (let i = 0; i < pages.length; i++) {
+                    const pageEl = pages[i];
+                    const prevShadow = pageEl.style.boxShadow;
+                    const prevMargin = pageEl.style.marginBottom;
+                    pageEl.style.boxShadow = 'none';
+                    pageEl.style.marginBottom = '0';
+
+                    const opt = {
+                        margin:       [5, 6, 5, 6],
+                        image:        { type: 'jpeg', quality: 0.98 },
+                        html2canvas:  { scale: 2, useCORS: true },
+                        jsPDF:        { unit: 'mm', format: 'letter', orientation: 'portrait' }
+                    };
+
+                    const singlePageBuffer = await html2pdf().set(opt).from(pageEl).outputPdf('arraybuffer');
+                    const tempDoc = await PDFDocument.load(singlePageBuffer);
+                    const copied = await finalPdf.copyPages(tempDoc, tempDoc.getPageIndices());
+                    copied.forEach(p => finalPdf.addPage(p));
+
+                    pageEl.style.boxShadow = prevShadow;
+                    pageEl.style.marginBottom = prevMargin;
+                }
+
+                if (wasHidden) docContainer.classList.remove('show-preview');
+
+                const fileInput = document.getElementById('in-anexo-pdf');
+                if (fileInput.files.length > 0) {
+                    const anexoBytes = await fileInput.files[0].arrayBuffer();
+                    const anexoPdf = await PDFDocument.load(anexoBytes);
+                    const copiedAnexo = await finalPdf.copyPages(anexoPdf, anexoPdf.getPageIndices());
+                    copiedAnexo.forEach(p => finalPdf.addPage(p));
+                }
+
+                const mergedBytes = await finalPdf.save();
+                const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const nombreArchivo = `MINUTA_${document.getElementById('in-mac').value}_${document.getElementById('in-nombre-minuta').value.replace(/\s+/g, '_')}.pdf`;
+                a.href = url;
+                a.download = nombreArchivo;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                status.style.background = '#d1fae5';
+                status.style.color = '#065f46';
+                status.textContent = fileInput.files.length > 0
+                    ? '✅ ¡Listo! Se descargó el PDF con las 5 hojas y el archivo anexo.'
+                    : '✅ ¡Listo! Se descargó el PDF con las 5 hojas.';
+
+            } catch (err) {
+                console.error(err);
+                if (wasHidden) docContainer.classList.remove('show-preview');
+                status.style.background = '#fee2e2';
+                status.style.color = '#991b1b';
+                status.textContent = '❌ Error al generar o fusionar el PDF. Revise que el archivo anexo no esté protegido con contraseña.';
+            }
+        }
+    </script>
+</body>
+</html>
