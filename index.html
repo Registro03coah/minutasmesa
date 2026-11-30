@@ -190,6 +190,7 @@
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
+        .btn-clear { background: #4b5563; color: white; font-size: 1rem; padding: 13px 22px; }
 
         .actions-bar {
             display: flex;
@@ -420,7 +421,7 @@
                 <h1>📋 Minuta de Mesa de Trabajo Semanal - MAC</h1>
                 <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo en Firebase</p>
             </div>
-            <a href="buscador.html" class="nav-link-btn">🔍 Buscador de Minutas</a>
+            <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Personal MAC</a>
         </div>
 
         <!-- DATOS GENERALES -->
@@ -631,6 +632,7 @@
             <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">👁️ Vista Previa (5 Hojas)</button>
             <button type="button" class="btn btn-print" onclick="imprimirDirecto()">🖨️ Imprimir / Guardar PDF</button>
             <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">☁️ Guardar PDF y Minuta en Firebase</button>
+            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar para Siguiente Minuta</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
     </div>
@@ -882,7 +884,6 @@
         </div>
     </div>
 
-    <!-- LÓGICA GENERAL DEL FORMULARIO -->
     <script>
         const PLANTILLAS_MAC = {
             "050351": { responsable: "", firma_supervision: "", personal: [] },
@@ -890,12 +891,26 @@
             "050354": { responsable: "", firma_supervision: "", personal: [] }
         };
 
+        // Solo se vuelve true cuando el guardado en Firebase finaliza con éxito
+        let minutaGuardadaEnFirebase = false;
+
         window.onload = function() {
             const hoy = new Date().toISOString().split('T')[0];
             document.getElementById('in-fecha').value = hoy;
             actualizarSemana();
             addAsistenciaRow("", "RM");
+            registrarCambiosFormulario();
         };
+
+        function registrarCambiosFormulario() {
+            const formEl = document.getElementById('form-ui');
+            formEl.addEventListener('input', () => {
+                minutaGuardadaEnFirebase = false;
+            });
+            formEl.addEventListener('change', () => {
+                minutaGuardadaEnFirebase = false;
+            });
+        }
 
         function actualizarSemana() {
             const fechaVal = document.getElementById('in-fecha').value;
@@ -930,7 +945,6 @@
             boxOtro.style.display = "none";
             if (!mac) return;
 
-            // 1. Primero intenta leer de Firebase Firestore (colección "catalogos_mac", documento = mac)
             if (window.leerCatalogoMACFirebase) {
                 const remoto = await window.leerCatalogoMACFirebase(mac);
                 if (remoto) {
@@ -938,7 +952,6 @@
                     return;
                 }
             }
-            // 2. Respaldo local limpio
             aplicarDatosMAC(mac, PLANTILLAS_MAC[mac] || { responsable: "", firma_supervision: "", personal: [] });
         }
 
@@ -1053,6 +1066,59 @@
                 </div>
             `;
             document.getElementById('asistencia-rows').appendChild(div);
+        }
+
+        function limpiarParaSiguienteMinuta() {
+            if (!minutaGuardadaEnFirebase) {
+                const confirmar = confirm(
+                    "⚠️ Esta minuta aún no se ha guardado en Firebase.\n\n¿Desea limpiar todos los campos de todos modos sin haberla respaldado?"
+                );
+                if (!confirmar) return;
+            }
+
+            const numActual = parseInt(document.getElementById('in-num-minuta').value, 10);
+            const siguienteNum = !isNaN(numActual) ? numActual + 1 : "";
+
+            document.getElementById('in-hora-inicio').value = "";
+            document.getElementById('in-hora-fin').value = "";
+            document.getElementById('in-padron').value = "";
+            document.getElementById('in-sogec').value = "";
+            document.getElementById('in-sup-incidencias').value = "";
+            document.getElementById('in-sup-seguimiento').value = "";
+            document.getElementById('in-comp-1').value = "";
+            document.getElementById('in-comp-2').value = "";
+            document.getElementById('in-anexo-pdf').value = "";
+            document.getElementById('file-info').textContent = "";
+
+            // Restablecer radios a estado inicial
+            document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
+            document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
+            document.querySelector('input[name="p3_estado"][value="NINGUNA"]').checked = true;
+            document.querySelector('input[name="p5_estado"][value="NO"]').checked = true;
+            document.querySelector('input[name="p6_calle"][value="NO"]').checked = true;
+            document.querySelector('input[name="dep_estado"][value="NO"]').checked = true;
+            document.querySelector('input[name="sup_estado"][value="NO"]').checked = true;
+            document.querySelector('input[name="sup_area"][value="JEFA"]').checked = true;
+
+            ['p1-box', 'p2-box', 'p3-box', 'p5-box', 'dep-box', 'sup-box'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            ['p1-rows', 'p2-rows', 'p3-rows', 'p5-rows', 'dep-rows'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+            });
+
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('in-fecha').value = hoy;
+            document.getElementById('in-num-minuta').value = siguienteNum;
+            actualizarSemana();
+
+            minutaGuardadaEnFirebase = false;
+
+            const status = document.getElementById('status-msg');
+            status.style.display = 'block';
+            status.style.background = '#e0f2fe';
+            status.style.color = '#075985';
+            status.textContent = '🧹 Formulario limpiado y listo para la siguiente minuta.';
         }
 
         document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
@@ -1326,7 +1392,6 @@
         const db = getFirestore(app);
         const storage = getStorage(app);
 
-        // Leer catálogo por MAC desde Firestore ("catalogos_mac/{mac}")
         window.leerCatalogoMACFirebase = async function(mac) {
             try {
                 const snap = await getDoc(doc(db, "catalogos_mac", mac));
@@ -1337,7 +1402,6 @@
             }
         };
 
-        // Preguntar nombre al guardar, subir PDF a Storage y registrar en Firestore
         document.getElementById("btn-guardar-firebase").addEventListener("click", async () => {
             const status = document.getElementById("status-msg");
             const mac = getMacActual();
@@ -1360,7 +1424,6 @@
             try {
                 const pdfBytes = await construirPDFBytes();
 
-                // Descarga local opcional para el usuario
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
                 const urlLocal = URL.createObjectURL(blob);
                 const a = document.createElement("a");
@@ -1371,23 +1434,24 @@
                 document.body.removeChild(a);
                 URL.revokeObjectURL(urlLocal);
 
-                // Subir PDF final a Firebase Storage separado por MAC
                 const storageRef = ref(storage, `minutas_pdf/${mac}/${nombreLimpio}_${Date.now()}.pdf`);
                 await uploadBytes(storageRef, pdfBytes, { contentType: "application/pdf" });
                 const pdfUrl = await getDownloadURL(storageRef);
 
-                // Guardar registro en Firestore
                 const payload = recolectarDatosMinuta(nombreLimpio, pdfUrl);
                 await addDoc(collection(db, "minutas"), payload);
 
+                minutaGuardadaEnFirebase = true;
+
                 status.style.background = "#d1fae5";
                 status.style.color = "#065f46";
-                status.innerHTML = `✅ Guardado en Firebase para <strong>MAC ${mac}</strong> como <strong>${nombreLimpio}.pdf</strong>. <a href="${pdfUrl}" target="_blank">Abrir PDF en la nube</a>`;
+                status.innerHTML = `✅ Guardado en Firebase para <strong>MAC ${mac}</strong> como <strong>${nombreLimpio}.pdf</strong>. Ya puede usar <strong>Limpiar para Siguiente Minuta</strong>. <a href="${pdfUrl}" target="_blank">Abrir PDF en la nube</a>`;
             } catch (err) {
                 console.error(err);
+                minutaGuardadaEnFirebase = false;
                 status.style.background = "#fee2e2";
                 status.style.color = "#991b1b";
-                status.textContent = "❌ Error al guardar en Firebase. Verifique las reglas de Firestore y Storage.";
+                status.textContent = "❌ Error al guardar en Firebase. No se habilitó la limpieza automática.";
             }
         });
     </script>
