@@ -228,6 +228,18 @@
             word-break: break-word;
         }
 
+        .edit-badge {
+            display: none;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            font-size: 0.88rem;
+        }
+
         .text-upper { text-transform: uppercase; }
 
         /* =========================================
@@ -442,6 +454,8 @@
             </div>
             <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Registros MAC</a>
         </div>
+
+        <div id="edit-badge" class="edit-badge"></div>
 
         <!-- DATOS GENERALES -->
         <div class="card">
@@ -925,6 +939,19 @@
 
         let minutaGuardadaEnFirebase = false;
         let limpiandoFormulario = false;
+        let registroEditandoId = null;
+
+        function actualizarBadgeEdicion() {
+            const badge = document.getElementById("edit-badge");
+            if (!badge) return;
+            if (registroEditandoId) {
+                badge.style.display = "block";
+                badge.innerHTML = `✏️ Editando registro existente en Firestore (ID: <code>${registroEditandoId}</code>). Al guardar se actualizará ese mismo registro.`;
+            } else {
+                badge.style.display = "none";
+                badge.innerHTML = "";
+            }
+        }
 
         function mostrarEstado(bg, color, html) {
             const status = document.getElementById("status-msg");
@@ -964,6 +991,7 @@
                 });
 
                 const draft = {
+                    editId: registroEditandoId || null,
                     mac: document.getElementById('in-mac').value,
                     macCustom: document.getElementById('in-mac-custom').value,
                     fecha: document.getElementById('in-fecha').value,
@@ -997,9 +1025,12 @@
             }
         }
 
-        function cargarRegistroDesdeBuscador(d) {
+        function cargarRegistroDesdeBuscador(d, docId = null) {
             limpiandoFormulario = true;
             try {
+                registroEditandoId = docId || d.id || null;
+                actualizarBadgeEdicion();
+
                 const macVal = d.mac || "";
                 const selectMac = document.getElementById('in-mac');
                 if (["050351", "050353", "050354"].includes(macVal)) {
@@ -1062,7 +1093,8 @@
                     localStorage.removeItem(EDITAR_KEY);
                     const parsedEdit = JSON.parse(rawEdit);
                     if (parsedEdit && parsedEdit.registro) {
-                        cargarRegistroDesdeBuscador(parsedEdit.registro);
+                        const docId = parsedEdit.modo === "EDITAR" ? (parsedEdit.registro.id || null) : null;
+                        cargarRegistroDesdeBuscador(parsedEdit.registro, docId);
                         if (parsedEdit.modo === "VER") {
                             generarVistaPrevia();
                         } else {
@@ -1085,7 +1117,7 @@
                     return false;
                 }
 
-                cargarRegistroDesdeBuscador(d);
+                cargarRegistroDesdeBuscador(d, d.editId || null);
                 return true;
             } catch (e) {
                 limpiandoFormulario = false;
@@ -1101,6 +1133,8 @@
             document.getElementById('in-num-minuta').value = "";
             document.getElementById('in-nombre-minuta').value = "";
             document.getElementById('in-asuntos-tratados').value = ASUNTOS_DEFAULT;
+            registroEditandoId = null;
+            actualizarBadgeEdicion();
             addAsistenciaRow("", "RM");
             limpiandoFormulario = false;
 
@@ -1297,6 +1331,9 @@
 
             limpiandoFormulario = true;
             try {
+                registroEditandoId = null;
+                actualizarBadgeEdicion();
+
                 document.getElementById('in-mac').value = "";
                 document.getElementById('box-mac-otro').style.display = "none";
                 document.getElementById('in-mac-custom').value = "";
@@ -1680,7 +1717,7 @@
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
                 asistencia,
                 almacenamientoModo: "FIRESTORE_SPARK_LOCAL_PDF",
-                creadoEn: new Date().toISOString()
+                actualizadoEn: new Date().toISOString()
             };
         }
     </script>
@@ -1688,7 +1725,7 @@
     <!-- INTEGRACIÓN FIREBASE (SOLO FIRESTORE GRATUITO + DESCARGA LOCAL DE PDF) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -1711,6 +1748,24 @@
                 return null;
             }
         };
+
+        async function buscarRegistroExistente(mac, nombreGuardadoUpper, nombreMinutaUpper) {
+            const q = query(collection(db, "minutas"), where("mac", "==", mac));
+            const snap = await getDocs(q);
+            let coincidencia = null;
+
+            snap.forEach(docSnap => {
+                if (coincidencia) return;
+                const d = docSnap.data() || {};
+                const mismoNombreGuardado = nombreGuardadoUpper && (d.nombreGuardado || "").toUpperCase() === nombreGuardadoUpper;
+                const mismaSemana = nombreMinutaUpper && (d.nombreMinuta || "").toUpperCase() === nombreMinutaUpper;
+                if (mismoNombreGuardado || mismaSemana) {
+                    coincidencia = { id: docSnap.id, data: d };
+                }
+            });
+
+            return coincidencia;
+        }
 
         const btnGuardar = document.getElementById("btn-guardar-firebase");
 
@@ -1736,6 +1791,35 @@
             }
 
             const nombreLimpio = nombreIngresado.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+            const nombreUpper = nombreLimpio.toUpperCase();
+            const nombreMinutaUpper = (document.getElementById("in-nombre-minuta").value || "").trim().toUpperCase();
+
+            // Verificar si ya existe el registro (por edición activa o por coincidencia en Firestore)
+            let idParaActualizar = registroEditandoId || null;
+            let yaExistia = false;
+
+            if (!idParaActualizar) {
+                try {
+                    const existente = await buscarRegistroExistente(mac, nombreUpper, nombreMinutaUpper);
+                    if (existente) {
+                        yaExistia = true;
+                        const nombreExistente = existente.data.nombreGuardado || existente.data.nombreMinuta || nombreUpper;
+                        const confirmarSobrescribir = confirm(
+                            `⚠️ Ya existe un registro en Firestore para el MAC ${mac} (${nombreExistente}).\n\n¿Desea sobrescribir el registro existente?`
+                        );
+                        if (!confirmarSobrescribir) {
+                            mostrarEstado("#fef3c7", "#92400e", "ℹ️ Guardado cancelado. Puede cambiar el nombre de la minuta o el número de semana para crear un registro nuevo.");
+                            return;
+                        }
+                        idParaActualizar = existente.id;
+                    }
+                } catch (errConsulta) {
+                    console.warn("No se pudo verificar existencia previa:", errConsulta);
+                }
+            } else {
+                yaExistia = true;
+            }
+
             btnGuardar.disabled = true;
             const textoOriginal = btnGuardar.textContent;
             btnGuardar.textContent = "⏳ Generando PDF...";
@@ -1767,18 +1851,32 @@
             }
 
             btnGuardar.textContent = "☁️ Guardando en Firestore...";
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 2/2: Registrando los datos de la minuta en Cloud Firestore...");
+            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 2/2: Guardando los datos de la minuta en Cloud Firestore...");
 
             try {
                 const payload = recolectarDatosMinuta(nombreLimpio);
-                await addDoc(collection(db, "minutas"), payload);
+
+                if (idParaActualizar) {
+                    const prevSnap = await getDoc(doc(db, "minutas", idParaActualizar));
+                    payload.creadoEn = (prevSnap.exists() && prevSnap.data()?.creadoEn) ? prevSnap.data().creadoEn : new Date().toISOString();
+                    await setDoc(doc(db, "minutas", idParaActualizar), payload);
+                    registroEditandoId = idParaActualizar;
+                    actualizarBadgeEdicion();
+                } else {
+                    payload.creadoEn = new Date().toISOString();
+                    const nuevoDoc = await addDoc(collection(db, "minutas"), payload);
+                    registroEditandoId = nuevoDoc.id;
+                    actualizarBadgeEdicion();
+                }
 
                 minutaGuardadaEnFirebase = true;
                 localStorage.removeItem(BORRADOR_KEY);
+
+                const accionTexto = yaExistia ? "actualizado/sobrescrito" : "registrado";
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
-                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta registrada en Firestore para <strong>MAC ${mac}</strong>.`
+                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y registro ${accionTexto} en Firestore para <strong>MAC ${mac}</strong>.`
                 );
             } catch (errFb) {
                 console.error("Error Firestore:", errFb);
