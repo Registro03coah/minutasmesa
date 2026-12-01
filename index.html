@@ -200,7 +200,13 @@
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
-        .btn-clear { background: #4b5563; color: white; font-size: 1rem; padding: 13px 22px; }
+        .btn-clear {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: white;
+            font-size: 1rem;
+            padding: 13px 22px;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+        }
 
         .actions-bar {
             display: flex;
@@ -449,10 +455,10 @@
     <div class="form-wrapper" id="form-ui">
         <div class="form-header">
             <div>
-                <h1>📋 Minuta de Mesa de Trabajo Semanal - MAC</h1>
-                <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo en Firestore + PDF Local</p>
+                <h1>Minuta de Mesa de Trabajo Semanal - MAC</h1>
+                <p>Sistema de Gestión de la Calidad • Coahuila</p>
             </div>
-            <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Registros MAC</a>
+            <a href="buscador.html" class="nav-link-btn">Buscador y Registros MAC</a>
         </div>
 
         <div id="edit-badge" class="edit-badge"></div>
@@ -473,7 +479,7 @@
                 </div>
                 <div class="field-group" id="box-mac-otro" style="display:none;">
                     <label>Especifique Clave MAC:</label>
-                    <input type="text" id="in-mac-custom" placeholder="Ej. 050352">
+                    <input type="text" id="in-mac-custom" placeholder="Ej. 050352" oninput="onMacCustomInput()">
                 </div>
                 <div class="field-group">
                     <label>Fecha de la Minuta:</label>
@@ -591,7 +597,7 @@
                 <label class="radio-pill"><input type="radio" name="p6_calle" value="SI"> SÍ</label>
             </div>
             <hr style="border:0; border-top:1px solid #eee; margin:14px 0;">
-            <label>Depuración (Indicar Folio y Fecha de Solicitud Individual / Proceso en el que se encuentra):</label>
+            <label>Depuración:</label>
             <div class="radio-group">
                 <label class="radio-pill"><input type="radio" name="dep_estado" value="NO" checked onchange="toggleSection('dep-box', false)"> Sin movimientos</label>
                 <label class="radio-pill"><input type="radio" name="dep_estado" value="SI" onchange="toggleSection('dep-box', true)"> Capturar Depuración</label>
@@ -640,11 +646,11 @@
             <h2 class="card-title">7.- Compromisos Adoptados en la Mesa de Trabajo Semanal</h2>
             <div class="grid-2">
                 <div class="field-group">
-                    <label>Compromiso / Acuerdo (Columna Izquierda):</label>
+                    <label>Compromiso / Acuerdo:</label>
                     <textarea id="in-comp-1" class="text-upper"></textarea>
                 </div>
                 <div class="field-group">
-                    <label>Compromiso / Acuerdo (Columna Derecha):</label>
+                    <label>Compromiso / Acuerdo:</label>
                     <textarea id="in-comp-2" class="text-upper"></textarea>
                 </div>
             </div>
@@ -652,16 +658,16 @@
 
         <!-- CONTROL DE ASISTENCIA -->
         <div class="card">
-            <h2 class="card-title">Control de Asistencia (Para Firma Autógrafa)</h2>
+            <h2 class="card-title">Control de Asistencia</h2>
             <div id="asistencia-rows"></div>
             <button type="button" class="btn btn-add" onclick="addAsistenciaRow()">+ Agregar Funcionario</button>
         </div>
 
         <!-- ANEXO PDF -->
         <div class="card">
-            <h2 class="card-title">📎 Anexar Reporte y Evidencias (PDF)</h2>
+            <h2 class="card-title">Anexar Reporte y Evidencias</h2>
             <p style="font-size:0.85rem; color:#4b5563;">
-                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al PDF descargado respetando el tamaño de cada hoja.
+                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al documento final.
             </p>
             <div class="file-box">
                 <input type="file" id="in-anexo-pdf" accept="application/pdf">
@@ -671,10 +677,10 @@
 
         <!-- BOTONES -->
         <div class="actions-bar">
-            <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">👁️ Vista Previa (5 Hojas)</button>
-            <button type="button" class="btn btn-print" onclick="imprimirDirecto()">🖨️ Imprimir / Guardar PDF</button>
-            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">💾 Descargar PDF y Guardar en Firestore</button>
-            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar Todo</button>
+            <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">Vista Previa</button>
+            <button type="button" class="btn btn-print" onclick="imprimirDirecto()">Imprimir</button>
+            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">Guardar y Descargar PDF</button>
+            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
     </div>
@@ -682,10 +688,10 @@
     <!-- VISTA 2: 5 HOJAS SGC -->
     <div id="document-container">
         <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
-            <span>📄 Vista previa de las 5 hojas con encabezado SGC en cada página</span>
+            <span>Vista previa de las 5 hojas con encabezado SGC</span>
             <div>
-                <button class="btn btn-print" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()">🖨️ Imprimir ahora</button>
-                <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">✖ Volver al Cuestionario</button>
+                <button class="btn btn-print" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()">Imprimir</button>
+                <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">Volver al Cuestionario</button>
             </div>
         </div>
 
@@ -729,7 +735,7 @@
             <table class="word-table">
                 <thead>
                     <tr>
-                        <th style="width:14%;">Modulo inhabilitado (si o no)</th>
+                        <th style="width:14%;">Modulo inhabilitado</th>
                         <th style="width:16%;">Día o período de la incidencia</th>
                         <th style="width:14%;">Caso CAU</th>
                         <th style="width:28%;">Descripción de la problemática</th>
@@ -802,8 +808,8 @@
                 <thead>
                     <tr>
                         <th style="width:20%;">FECHA DE CAPTURA</th>
-                        <th style="width:26%;">SECCIÓN/MANZANA(APROX)</th>
-                        <th style="width:22%;">SE REPORTÓ AL VOCAL SI/NO</th>
+                        <th style="width:26%;">SECCIÓN/MANZANA</th>
+                        <th style="width:22%;">SE REPORTÓ AL VOCAL</th>
                         <th style="width:32%;">SITUACIÓN ACTUAL DEL TRÁMITE</th>
                     </tr>
                 </thead>
@@ -815,7 +821,7 @@
                 <span>NO <span class="underline-val" id="out-p6-no">X</span></span>
             </div>
             <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:16px;">DEPURACIÓN</div>
-            <div class="section-line" style="text-align:center; margin-bottom:8px;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL/ PROCESO EN EL QUE SE ENCUENTRA</div>
+            <div class="section-line" style="text-align:center; margin-bottom:8px;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL / PROCESO EN EL QUE SE ENCUENTRA</div>
             <table class="word-table" style="margin-bottom:0;">
                 <thead>
                     <tr>
@@ -928,7 +934,8 @@
     </div>
 
     <script>
-        const BORRADOR_KEY = "minutas_mac_borrador_v1";
+        const BORRADOR_PREFIX = "minutas_mac_borrador_";
+        const BORRADOR_ACTIVO_KEY = "minutas_mac_activo_v1";
         const EDITAR_KEY = "minutas_mac_editar_registro_v1";
         const ASUNTOS_DEFAULT = "";
         const PLANTILLAS_MAC = {
@@ -941,12 +948,23 @@
         let limpiandoFormulario = false;
         let registroEditandoId = null;
 
+        function getMacActual() {
+            const macSelect = document.getElementById('in-mac').value;
+            return macSelect === "OTRO"
+                ? (document.getElementById('in-mac-custom').value || "").trim().toUpperCase()
+                : macSelect;
+        }
+
+        function claveBorradorPorMac(mac) {
+            return `${BORRADOR_PREFIX}${mac || "SIN_MAC"}`;
+        }
+
         function actualizarBadgeEdicion() {
             const badge = document.getElementById("edit-badge");
             if (!badge) return;
             if (registroEditandoId) {
                 badge.style.display = "block";
-                badge.innerHTML = `✏️ Editando registro existente en Firestore (ID: <code>${registroEditandoId}</code>). Al guardar se actualizará ese mismo registro.`;
+                badge.innerHTML = `Editando minuta existente. Al guardar se actualizará el registro.`;
             } else {
                 badge.style.display = "none";
                 badge.innerHTML = "";
@@ -990,9 +1008,11 @@
                     });
                 });
 
+                const macActual = getMacActual();
                 const draft = {
                     editId: registroEditandoId || null,
-                    mac: document.getElementById('in-mac').value,
+                    macSelect: document.getElementById('in-mac').value,
+                    mac: macActual,
                     macCustom: document.getElementById('in-mac-custom').value,
                     fecha: document.getElementById('in-fecha').value,
                     numMinuta: document.getElementById('in-num-minuta').value,
@@ -1015,34 +1035,36 @@
                 };
 
                 if (!tieneDatosRelevantes(draft)) {
-                    localStorage.removeItem(BORRADOR_KEY);
+                    localStorage.removeItem(claveBorradorPorMac(macActual));
                     return;
                 }
 
-                localStorage.setItem(BORRADOR_KEY, JSON.stringify(draft));
+                localStorage.setItem(claveBorradorPorMac(macActual), JSON.stringify(draft));
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, macActual || "SIN_MAC");
             } catch (e) {
-                console.warn("No se pudo guardar borrador local:", e);
+                console.warn("No se pudo guardar borrador:", e);
             }
         }
 
-        function cargarRegistroDesdeBuscador(d, docId = null) {
+        function aplicarDatosEnCampos(d, docId = null) {
             limpiandoFormulario = true;
             try {
-                registroEditandoId = docId || d.id || null;
+                registroEditandoId = docId || d.editId || null;
                 actualizarBadgeEdicion();
 
                 const macVal = d.mac || "";
-                const selectMac = document.getElementById('in-mac');
-                if (["050351", "050353", "050354"].includes(macVal)) {
-                    selectMac.value = macVal;
+                const macSelect = d.macSelect || "";
+                const selectEl = document.getElementById('in-mac');
+                if (["050351", "050353", "050354"].includes(macVal) && macSelect !== "OTRO") {
+                    selectEl.value = macVal;
                     document.getElementById('box-mac-otro').style.display = "none";
                     document.getElementById('in-mac-custom').value = "";
-                } else if (macVal) {
-                    selectMac.value = "OTRO";
+                } else if (macVal || macSelect === "OTRO") {
+                    selectEl.value = "OTRO";
                     document.getElementById('box-mac-otro').style.display = "block";
-                    document.getElementById('in-mac-custom').value = macVal;
+                    document.getElementById('in-mac-custom').value = d.macCustom || macVal;
                 } else {
-                    selectMac.value = "";
+                    selectEl.value = "";
                     document.getElementById('box-mac-otro').style.display = "none";
                     document.getElementById('in-mac-custom').value = "";
                 }
@@ -1069,7 +1091,7 @@
                 const areaEl = document.querySelector(`input[name="sup_area"][value="${d.supArea || "JEFA"}"]`);
                 if (areaEl) areaEl.checked = true;
 
-                document.getElementById('in-sup-incidencias').value = d.supIncidencias || "";
+                document.getElementById('in-sup-incidencias').value = d.supInc || "";
                 document.getElementById('in-sup-seguimiento').value = d.supSeg || "";
                 document.getElementById('in-sup-nombre').value = d.supervisor || d.supNombre || "";
                 document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
@@ -1086,7 +1108,20 @@
             }
         }
 
-        function restaurarBorradorLocal() {
+        function cargarBorradorDeMac(mac) {
+            try {
+                const raw = localStorage.getItem(claveBorradorPorMac(mac));
+                if (!raw) return false;
+                const d = JSON.parse(raw);
+                if (!tieneDatosRelevantes(d)) return false;
+                aplicarDatosEnCampos(d, d.editId || null);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function restaurarAlIniciar() {
             try {
                 const rawEdit = localStorage.getItem(EDITAR_KEY);
                 if (rawEdit) {
@@ -1094,35 +1129,23 @@
                     const parsedEdit = JSON.parse(rawEdit);
                     if (parsedEdit && parsedEdit.registro) {
                         const docId = parsedEdit.modo === "EDITAR" ? (parsedEdit.registro.id || null) : null;
-                        cargarRegistroDesdeBuscador(parsedEdit.registro, docId);
+                        aplicarDatosEnCampos(parsedEdit.registro, docId);
                         if (parsedEdit.modo === "VER") {
                             generarVistaPrevia();
                         } else {
-                            mostrarEstado("#e0f2fe", "#075985", `✏️ Registro <strong>${parsedEdit.registro.nombreGuardado || parsedEdit.registro.nombreMinuta || ""}</strong> cargado para editar.`);
+                            mostrarEstado("#e0f2fe", "#075985", "Registro cargado para editar.");
                         }
-                        return true;
+                        return;
                     }
                 }
 
-                const raw = localStorage.getItem(BORRADOR_KEY);
-                if (!raw) return false;
-                const d = JSON.parse(raw);
-                if (!tieneDatosRelevantes(d)) {
-                    localStorage.removeItem(BORRADOR_KEY);
-                    return false;
+                const macActivo = localStorage.getItem(BORRADOR_ACTIVO_KEY);
+                if (macActivo && cargarBorradorDeMac(macActivo)) {
+                    return;
                 }
-
-                if (!confirm("Se encontró un borrador sin guardar en este navegador. ¿Desea recuperarlo?")) {
-                    localStorage.removeItem(BORRADOR_KEY);
-                    return false;
-                }
-
-                cargarRegistroDesdeBuscador(d, d.editId || null);
-                return true;
+                cargarBorradorDeMac("");
             } catch (e) {
-                limpiandoFormulario = false;
-                console.warn("Error al restaurar borrador:", e);
-                return false;
+                console.warn("Error al restaurar datos:", e);
             }
         }
 
@@ -1138,7 +1161,7 @@
             addAsistenciaRow("", "RM");
             limpiandoFormulario = false;
 
-            restaurarBorradorLocal();
+            restaurarAlIniciar();
             registrarCambiosFormulario();
         };
 
@@ -1175,16 +1198,32 @@
             guardarBorradorLocal();
         }
 
+        function onMacCustomInput() {
+            const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
+            if (customMac) {
+                cargarBorradorDeMac(customMac);
+            }
+            guardarBorradorLocal();
+        }
+
         async function cargarDatosMAC() {
             const mac = document.getElementById('in-mac').value;
             const boxOtro = document.getElementById('box-mac-otro');
 
             if (mac === "OTRO") {
                 boxOtro.style.display = "block";
+                const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
+                if (customMac && cargarBorradorDeMac(customMac)) return;
                 aplicarDatosMAC("OTRO", { responsable: "", firma_supervision: "", personal: [] });
                 return;
             }
             boxOtro.style.display = "none";
+
+            if (cargarBorradorDeMac(mac)) {
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, mac || "SIN_MAC");
+                return;
+            }
+
             if (!mac) {
                 aplicarDatosMAC("", { responsable: "", firma_supervision: "", personal: [] });
                 return;
@@ -1271,10 +1310,10 @@
             div.innerHTML = `
                 <div class="grid-2">
                     <div><label>Fecha de Captura:</label><input type="text" class="p5-fecha text-upper"></div>
-                    <div><label>Sección / Manzana (Aprox):</label><input type="text" class="p5-sec text-upper"></div>
+                    <div><label>Sección / Manzana:</label><input type="text" class="p5-sec text-upper"></div>
                 </div>
                 <div class="grid-2" style="margin-top:8px;">
-                    <div><label>¿Se reportó al Vocal? (SI/NO):</label><select class="p5-rep"><option value="SI">SÍ</option><option value="NO">NO</option></select></div>
+                    <div><label>¿Se reportó al Vocal?:</label><select class="p5-rep"><option value="SI">SÍ</option><option value="NO">NO</option></select></div>
                     <div><label>Situación actual del trámite:</label><input type="text" class="p5-sit text-upper"></div>
                 </div>
                 <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">Eliminar</button>
@@ -1314,20 +1353,9 @@
         }
 
         function limpiarParaSiguienteMinuta() {
-            if (!minutaGuardadaEnFirebase && tieneDatosRelevantes({
-                mac: document.getElementById('in-mac').value,
-                responsable: document.getElementById('in-responsable').value,
-                asuntosTratados: document.getElementById('in-asuntos-tratados').value,
-                padron: document.getElementById('in-padron').value,
-                sogec: document.getElementById('in-sogec').value,
-                comp1: document.getElementById('in-comp-1').value,
-                comp2: document.getElementById('in-comp-2').value
-            })) {
-                const confirmar = confirm(
-                    "⚠️ Esta minuta aún no se ha guardado en Firestore.\n\n¿Desea limpiar todos los campos de todos modos?"
-                );
-                if (!confirmar) return;
-            }
+            const macActual = getMacActual();
+            const confirmar = confirm("¿Desea limpiar todos los campos del cuestionario?");
+            if (!confirmar) return;
 
             limpiandoFormulario = true;
             try {
@@ -1373,23 +1401,24 @@
                 document.getElementById('asistencia-rows').innerHTML = '';
                 addAsistenciaRow("", "RM");
 
-                localStorage.removeItem(BORRADOR_KEY);
+                localStorage.removeItem(claveBorradorPorMac(macActual));
+                localStorage.removeItem(claveBorradorPorMac(""));
+                localStorage.removeItem(BORRADOR_ACTIVO_KEY);
                 localStorage.removeItem(EDITAR_KEY);
                 minutaGuardadaEnFirebase = false;
             } finally {
                 setTimeout(() => {
-                    localStorage.removeItem(BORRADOR_KEY);
                     limpiandoFormulario = false;
                 }, 0);
             }
 
-            mostrarEstado('#e0f2fe', '#075985', '🧹 Todos los campos se han limpiado por completo.');
+            mostrarEstado('#e0f2fe', '#075985', 'Datos limpiados.');
         }
 
         document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
             const file = e.target.files[0];
             const info = document.getElementById('file-info');
-            info.textContent = file ? `✅ Archivo listo: ${file.name} (${(file.size / 1024).toFixed(1)} KB)` : "";
+            info.textContent = file ? `Archivo adjunto: ${file.name}` : "";
         });
 
         function formatearFechaMX(fechaISO) {
@@ -1397,11 +1426,6 @@
             const parts = fechaISO.split('-');
             if (parts.length !== 3) return fechaISO;
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
-        }
-
-        function getMacActual() {
-            const macSelect = document.getElementById('in-mac').value;
-            return macSelect === "OTRO" ? (document.getElementById('in-mac-custom').value || "OTRO").trim().toUpperCase() : macSelect;
         }
 
         function poblarPlantilla() {
@@ -1535,7 +1559,6 @@
             document.getElementById('out-comp-1').textContent = document.getElementById('in-comp-1').value.toUpperCase();
             document.getElementById('out-comp-2').textContent = document.getElementById('in-comp-2').value.toUpperCase();
 
-            // Hoja 5: Si es MAC 050351, mostrar imagen firmada y ocultar tabla
             const wrap050351 = document.getElementById('out-firmas-050351-wrap');
             const tablaAsis = document.getElementById('out-asistencia-table');
             const asisTbody = document.getElementById('out-asistencia-tbody');
@@ -1562,6 +1585,7 @@
         }
 
         function generarVistaPrevia() {
+            mostrarEstado('#e0f2fe', '#075985', 'Preparando vista previa...');
             poblarPlantilla();
             document.getElementById('form-ui').style.display = 'none';
             document.getElementById('document-container').classList.add('show-preview');
@@ -1574,6 +1598,7 @@
         }
 
         function imprimirDirecto() {
+            mostrarEstado('#e0f2fe', '#075985', 'Preparando impresión...');
             poblarPlantilla();
             window.print();
         }
@@ -1664,7 +1689,6 @@
                     pageEl.style.breakAfter = prevBreakCss;
                 }
 
-                // Unir PDF anexado conservando el tamaño real de cada página (carta, oficio, etc.)
                 const fileInput = document.getElementById('in-anexo-pdf');
                 if (fileInput.files.length > 0) {
                     const anexoBytes = await fileInput.files[0].arrayBuffer();
@@ -1716,13 +1740,11 @@
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
                 asistencia,
-                almacenamientoModo: "FIRESTORE_SPARK_LOCAL_PDF",
                 actualizadoEn: new Date().toISOString()
             };
         }
     </script>
 
-    <!-- INTEGRACIÓN FIREBASE (SOLO FIRESTORE GRATUITO + DESCARGA LOCAL DE PDF) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
@@ -1744,7 +1766,7 @@
                 const snap = await getDoc(doc(db, "catalogos_mac", mac));
                 return snap.exists() ? snap.data() : null;
             } catch (e) {
-                console.warn("No se pudo leer catálogo MAC de Firebase:", e);
+                console.warn("No se pudo leer catálogo MAC:", e);
                 return null;
             }
         };
@@ -1774,14 +1796,14 @@
 
             const mac = getMacActual();
             if (!mac) {
-                mostrarEstado("#fee2e2", "#991b1b", "⚠️ Primero seleccione o escriba la clave del MAC.");
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione o escriba la clave del MAC.");
                 return;
             }
 
             const sugerido = `MINUTA_${mac}_${(document.getElementById("in-nombre-minuta").value || "SEMANA").replace(/\s+/g, "_")}`;
             let nombreIngresado = "";
             try {
-                nombreIngresado = prompt("Ingrese el nombre con el que desea guardar esta minuta:", sugerido);
+                nombreIngresado = prompt("Nombre para guardar esta minuta:", sugerido);
             } catch (e) {
                 nombreIngresado = sugerido;
             }
@@ -1794,7 +1816,6 @@
             const nombreUpper = nombreLimpio.toUpperCase();
             const nombreMinutaUpper = (document.getElementById("in-nombre-minuta").value || "").trim().toUpperCase();
 
-            // Verificar si ya existe el registro (por edición activa o por coincidencia en Firestore)
             let idParaActualizar = registroEditandoId || null;
             let yaExistia = false;
 
@@ -1803,18 +1824,17 @@
                     const existente = await buscarRegistroExistente(mac, nombreUpper, nombreMinutaUpper);
                     if (existente) {
                         yaExistia = true;
-                        const nombreExistente = existente.data.nombreGuardado || existente.data.nombreMinuta || nombreUpper;
                         const confirmarSobrescribir = confirm(
-                            `⚠️ Ya existe un registro en Firestore para el MAC ${mac} (${nombreExistente}).\n\n¿Desea sobrescribir el registro existente?`
+                            "Ya existe un registro para este MAC y semana. ¿Desea sobrescribir el registro existente?"
                         );
                         if (!confirmarSobrescribir) {
-                            mostrarEstado("#fef3c7", "#92400e", "ℹ️ Guardado cancelado. Puede cambiar el nombre de la minuta o el número de semana para crear un registro nuevo.");
+                            mostrarEstado("#fef3c7", "#92400e", "Guardado cancelado.");
                             return;
                         }
                         idParaActualizar = existente.id;
                     }
                 } catch (errConsulta) {
-                    console.warn("No se pudo verificar existencia previa:", errConsulta);
+                    console.warn("Error al verificar existencia:", errConsulta);
                 }
             } else {
                 yaExistia = true;
@@ -1822,9 +1842,9 @@
 
             btnGuardar.disabled = true;
             const textoOriginal = btnGuardar.textContent;
-            btnGuardar.textContent = "⏳ Generando PDF...";
+            btnGuardar.textContent = "Descargando PDF...";
 
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 1/2: Generando y descargando PDF en alta calidad...");
+            mostrarEstado("#fef3c7", "#92400e", "Descargando PDF...");
 
             try {
                 const pdfBytes = await construirPDFBytes();
@@ -1842,16 +1862,12 @@
                 console.error("Error al generar PDF:", errPdf);
                 btnGuardar.disabled = false;
                 btnGuardar.textContent = textoOriginal;
-                mostrarEstado(
-                    "#fee2e2",
-                    "#991b1b",
-                    `❌ Falló al generar el PDF: ${errPdf?.message || errPdf}. Su borrador quedó respaldado en el navegador.`
-                );
+                mostrarEstado("#fee2e2", "#991b1b", "No se pudo generar el PDF.");
                 return;
             }
 
-            btnGuardar.textContent = "☁️ Guardando en Firestore...";
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 2/2: Guardando los datos de la minuta en Cloud Firestore...");
+            btnGuardar.textContent = "Guardando...";
+            mostrarEstado("#fef3c7", "#92400e", "Guardando minuta...");
 
             try {
                 const payload = recolectarDatosMinuta(nombreLimpio);
@@ -1870,21 +1886,23 @@
                 }
 
                 minutaGuardadaEnFirebase = true;
-                localStorage.removeItem(BORRADOR_KEY);
+                localStorage.removeItem(claveBorradorPorMac(mac));
+                localStorage.removeItem(BORRADOR_ACTIVO_KEY);
 
-                const accionTexto = yaExistia ? "actualizado/sobrescrito" : "registrado";
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
-                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y registro ${accionTexto} en Firestore para <strong>MAC ${mac}</strong>.`
+                    yaExistia
+                        ? `PDF <strong>${nombreLimpio}.pdf</strong> descargado y registro actualizado.`
+                        : `PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta guardada.`
                 );
             } catch (errFb) {
-                console.error("Error Firestore:", errFb);
+                console.error("Error al guardar:", errFb);
                 minutaGuardadaEnFirebase = false;
                 mostrarEstado(
                     "#fee2e2",
                     "#991b1b",
-                    `⚠️ El PDF <strong>${nombreLimpio}.pdf</strong> se descargó en su equipo, pero hubo un error al guardar en Firestore (<strong>${errFb?.code || errFb?.message || "revise reglas de Firestore"}</strong>). Su borrador sigue guardado aquí mismo.`
+                    `El PDF <strong>${nombreLimpio}.pdf</strong> se descargó, pero no se pudo guardar el registro.`
                 );
             } finally {
                 btnGuardar.disabled = false;
