@@ -427,7 +427,7 @@
         <div class="form-header">
             <div>
                 <h1>📋 Minuta de Mesa de Trabajo Semanal - MAC</h1>
-                <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo en Firebase</p>
+                <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo Gratuito en Firestore + PDF Local</p>
             </div>
             <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Personal MAC</a>
         </div>
@@ -636,7 +636,7 @@
         <div class="card">
             <h2 class="card-title">📎 Anexar Reporte y Evidencias (PDF)</h2>
             <p style="font-size:0.85rem; color:#4b5563;">
-                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al PDF final.
+                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al PDF descargado.
             </p>
             <div class="file-box">
                 <input type="file" id="in-anexo-pdf" accept="application/pdf">
@@ -648,7 +648,7 @@
         <div class="actions-bar">
             <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">👁️ Vista Previa (5 Hojas)</button>
             <button type="button" class="btn btn-print" onclick="imprimirDirecto()">🖨️ Imprimir / Guardar PDF</button>
-            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">☁️ Guardar PDF y Minuta en Firebase</button>
+            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">💾 Descargar PDF y Guardar en Firestore</button>
             <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar para Siguiente Minuta</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
@@ -1187,7 +1187,7 @@
         function limpiarParaSiguienteMinuta() {
             if (!minutaGuardadaEnFirebase) {
                 const confirmar = confirm(
-                    "⚠️ Esta minuta aún no se ha guardado en Firebase.\n\n¿Desea limpiar todos los campos de todos modos sin haberla respaldado?"
+                    "⚠️ Esta minuta aún no se ha guardado en Firestore.\n\n¿Desea limpiar todos los campos de todos modos sin haberla respaldado?"
                 );
                 if (!confirmar) return;
             }
@@ -1500,7 +1500,7 @@
             }
         }
 
-        function recolectarDatosMinuta(nombreGuardado, pdfUrl) {
+        function recolectarDatosMinuta(nombreGuardado) {
             const asistencia = [];
             document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
                 const nom = r.querySelector('.asis-nombre').value.trim().toUpperCase();
@@ -1518,21 +1518,27 @@
                 horaFin: document.getElementById('in-hora-fin').value,
                 responsable: document.getElementById('in-responsable').value.toUpperCase(),
                 asuntosTratados: document.getElementById('in-asuntos-tratados').value.toUpperCase(),
+                padron: document.getElementById('in-padron').value.toUpperCase(),
+                sogec: document.getElementById('in-sogec').value.toUpperCase(),
+                p6Calle: document.querySelector('input[name="p6_calle"]:checked')?.value || "NO",
+                supEstado: document.querySelector('input[name="sup_estado"]:checked')?.value || "NO",
+                supArea: document.querySelector('input[name="sup_area"]:checked')?.value || "JEFA",
+                supIncidencias: document.getElementById('in-sup-incidencias').value.toUpperCase(),
+                supSeguimiento: document.getElementById('in-sup-seguimiento').value.toUpperCase(),
                 supervisor: document.getElementById('in-sup-nombre').value.toUpperCase(),
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
                 asistencia,
-                pdfUrl,
+                almacenamientoModo: "FIRESTORE_SPARK_LOCAL_PDF",
                 creadoEn: new Date().toISOString()
             };
         }
     </script>
 
-    <!-- INTEGRACIÓN FIREBASE (FIRESTORE + STORAGE) -->
+    <!-- INTEGRACIÓN FIREBASE (SOLO FIRESTORE GRATUITO + DESCARGA LOCAL DE PDF) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -1545,7 +1551,6 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        const storage = getStorage(app);
 
         window.leerCatalogoMACFirebase = async function(mac) {
             try {
@@ -1585,11 +1590,10 @@
             const textoOriginal = btnGuardar.textContent;
             btnGuardar.textContent = "⏳ Generando PDF...";
 
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 1/3: Generando PDF de las 5 hojas...");
+            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 1/2: Generando y descargando PDF de las 5 hojas...");
 
-            let pdfBytes = null;
             try {
-                pdfBytes = await construirPDFBytes();
+                const pdfBytes = await construirPDFBytes();
 
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
                 const urlLocal = URL.createObjectURL(blob);
@@ -1612,30 +1616,26 @@
                 return;
             }
 
-            btnGuardar.textContent = "☁️ Subiendo a Firebase...";
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 2/3: Subiendo PDF a Firebase Storage y registrando en Firestore...");
+            btnGuardar.textContent = "☁️ Guardando en Firestore...";
+            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 2/2: Registrando los datos de la minuta en Cloud Firestore...");
 
             try {
-                const storageRef = ref(storage, `minutas_pdf/${mac}/${nombreLimpio}_${Date.now()}.pdf`);
-                await uploadBytes(storageRef, pdfBytes, { contentType: "application/pdf" });
-                const pdfUrl = await getDownloadURL(storageRef);
-
-                const payload = recolectarDatosMinuta(nombreLimpio, pdfUrl);
+                const payload = recolectarDatosMinuta(nombreLimpio);
                 await addDoc(collection(db, "minutas"), payload);
 
                 minutaGuardadaEnFirebase = true;
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
-                    `✅ Guardado en Firebase para <strong>MAC ${mac}</strong> como <strong>${nombreLimpio}.pdf</strong>. Ya puede usar <strong>Limpiar para Siguiente Minuta</strong>. <a href="${pdfUrl}" target="_blank">Abrir PDF en la nube</a>`
+                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta registrada en Firestore para <strong>MAC ${mac}</strong> (plan gratuito Spark). Ya puede usar <strong>Limpiar para Siguiente Minuta</strong>.`
                 );
             } catch (errFb) {
-                console.error("Error Firebase:", errFb);
+                console.error("Error Firestore:", errFb);
                 minutaGuardadaEnFirebase = false;
                 mostrarEstado(
                     "#fee2e2",
                     "#991b1b",
-                    `⚠️ El PDF se descargó en su equipo, pero hubo un error al subirlo a Firebase (<strong>${errFb?.code || errFb?.message || "revise reglas de Firestore/Storage"}</strong>). Su borrador sigue guardado aquí mismo.`
+                    `⚠️ El PDF <strong>${nombreLimpio}.pdf</strong> se descargó en su equipo, pero hubo un error al guardar en Firestore (<strong>${errFb?.code || errFb?.message || "revise reglas de Firestore"}</strong>). Su borrador sigue guardado aquí mismo.`
                 );
             } finally {
                 btnGuardar.disabled = false;
