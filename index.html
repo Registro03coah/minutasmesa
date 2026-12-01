@@ -1420,9 +1420,16 @@
                 imgs.map(img => {
                     if (img.complete && img.naturalWidth > 0) return Promise.resolve();
                     return new Promise(resolve => {
-                        const timer = setTimeout(resolve, 2500);
+                        const timer = setTimeout(() => {
+                            img.style.display = "none";
+                            resolve();
+                        }, 1500);
                         img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
-                        img.addEventListener("error", () => { clearTimeout(timer); resolve(); }, { once: true });
+                        img.addEventListener("error", () => {
+                            clearTimeout(timer);
+                            img.style.display = "none";
+                            resolve();
+                        }, { once: true });
                     });
                 })
             );
@@ -1431,20 +1438,21 @@
 
         async function construirPDFBytes() {
             poblarPlantilla();
-            const pages = document.querySelectorAll('#document-container .sheet-page');
             const docContainer = document.getElementById('document-container');
             const wasHidden = !docContainer.classList.contains('show-preview');
 
             if (wasHidden) {
                 docContainer.style.display = 'block';
-                docContainer.style.position = 'fixed';
-                docContainer.style.left = '-9999px';
-                docContainer.style.top = '0';
-                docContainer.style.zIndex = '-1';
+                docContainer.style.position = 'static';
+                docContainer.style.left = 'auto';
+                docContainer.style.top = 'auto';
+                docContainer.style.opacity = '0.01';
+                docContainer.style.pointerEvents = 'none';
             }
 
             await esperarRenderizadoImagenes(docContainer);
 
+            const pages = Array.from(document.querySelectorAll('#document-container .sheet-page'));
             const { PDFDocument } = PDFLib;
             const finalPdf = await PDFDocument.create();
 
@@ -1460,17 +1468,21 @@
                         margin: [5, 6, 5, 6],
                         image: { type: 'jpeg', quality: 0.92 },
                         html2canvas: {
-                            scale: 1.5,
+                            scale: 1.3,
                             useCORS: true,
                             logging: false,
                             backgroundColor: '#ffffff',
-                            windowWidth: pageEl.scrollWidth,
-                            windowHeight: pageEl.scrollHeight
+                            scrollX: 0,
+                            scrollY: 0
                         },
                         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
                     };
 
                     const singlePageBuffer = await html2pdf().set(opt).from(pageEl).outputPdf('arraybuffer');
+                    if (!singlePageBuffer || singlePageBuffer.byteLength < 500) {
+                        throw new Error(`La hoja ${i + 1} se generó vacía.`);
+                    }
+
                     const tempDoc = await PDFDocument.load(singlePageBuffer);
                     const copied = await finalPdf.copyPages(tempDoc, tempDoc.getPageIndices());
                     copied.forEach(p => finalPdf.addPage(p));
@@ -1494,7 +1506,8 @@
                     docContainer.style.position = '';
                     docContainer.style.left = '';
                     docContainer.style.top = '';
-                    docContainer.style.zIndex = '';
+                    docContainer.style.opacity = '';
+                    docContainer.style.pointerEvents = '';
                     docContainer.classList.remove('show-preview');
                 }
             }
