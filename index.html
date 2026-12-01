@@ -231,12 +231,12 @@
         .text-upper { text-transform: uppercase; }
 
         /* =========================================
-           VISTA 2: FORMATO SGC (5 HOJAS INDEPENDIENTES)
+           VISTA 2: FORMATO SGC (5 HOJAS EXACTAS)
            ========================================= */
         #document-container {
             display: none;
-            width: 215.9mm;
-            margin: 20px auto;
+            width: 196mm;
+            margin: 16px auto;
             color: #000;
         }
 
@@ -246,11 +246,10 @@
 
         .sheet-page {
             background: white;
-            width: 215.9mm;
-            min-height: 279.4mm;
-            padding: 12mm 14mm;
-            margin-bottom: 18px;
-            box-shadow: 0 0 14px rgba(0,0,0,0.18);
+            width: 196mm;
+            padding: 7mm 9mm;
+            margin-bottom: 14px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
             page-break-after: always;
             break-after: page;
             position: relative;
@@ -265,24 +264,24 @@
         .sgc-header-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 14px;
+            margin-bottom: 8px;
         }
 
         .sgc-header-table td {
-            border: 1px solid #333;
+            border: 0.75px solid #222;
             vertical-align: middle;
         }
 
         .sgc-logo-cell {
             width: 24%;
             text-align: center;
-            padding: 4px;
-            height: 64px;
+            padding: 3px;
+            height: 52px;
         }
 
         .logo-slot {
             width: 100%;
-            height: 54px;
+            height: 46px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -290,7 +289,7 @@
 
         .sgc-logo-img {
             max-width: 100%;
-            max-height: 52px;
+            max-height: 44px;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -299,23 +298,23 @@
         .sgc-title-cell {
             width: 76%;
             text-align: center;
-            font-size: 8.5pt;
+            font-size: 8pt;
             font-weight: bold;
-            line-height: 1.35;
+            line-height: 1.28;
             color: #111;
-            padding: 4px 8px;
+            padding: 3px 6px;
         }
 
         .word-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 14px;
-            font-size: 8pt;
+            margin-bottom: 8px;
+            font-size: 7.5pt;
         }
 
         .word-table th, .word-table td {
-            border: 1px solid #000;
-            padding: 5px 6px;
+            border: 0.75px solid #111;
+            padding: 3.5px 5px;
             vertical-align: middle;
         }
 
@@ -335,34 +334,34 @@
         }
 
         .asuntos-box {
-            border: 1px solid #000;
-            padding: 9px 10px;
-            margin: 6px 0 18px 0;
-            font-size: 8pt;
+            border: 0.75px solid #111;
+            padding: 6px 8px;
+            margin: 4px 0 10px 0;
+            font-size: 7.5pt;
             font-weight: bold;
-            line-height: 1.45;
+            line-height: 1.35;
             white-space: pre-line;
-            min-height: 76px;
+            min-height: 56px;
         }
 
         .section-line {
-            font-size: 8.2pt;
+            font-size: 7.8pt;
             font-weight: bold;
-            margin: 16px 0 6px 0;
+            margin: 8px 0 4px 0;
         }
 
         .check-inline {
             display: flex;
             justify-content: space-around;
-            font-size: 8.2pt;
+            font-size: 7.8pt;
             font-weight: bold;
-            margin: 7px 0 10px 0;
+            margin: 4px 0 6px 0;
         }
 
         .underline-val {
             display: inline-block;
-            min-width: 36px;
-            border-bottom: 1px solid #000;
+            min-width: 30px;
+            border-bottom: 0.75px solid #111;
             text-align: center;
             font-weight: bold;
         }
@@ -370,34 +369,34 @@
         .signatures-box {
             display: flex;
             justify-content: space-between;
-            margin-top: 48px;
-            margin-bottom: 14px;
+            margin-top: 32px;
+            margin-bottom: 10px;
             text-align: center;
-            font-size: 8pt;
+            font-size: 7.5pt;
             font-weight: bold;
         }
 
         .sig-col { width: 45%; }
 
         .sig-name-space {
-            min-height: 46px;
+            min-height: 36px;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            padding-bottom: 4px;
+            padding-bottom: 3px;
             font-weight: bold;
         }
 
         .sig-line {
-            border-top: 1px solid #000;
-            padding-top: 5px;
+            border-top: 0.75px solid #111;
+            padding-top: 4px;
         }
 
         .footer-note {
-            font-size: 8pt;
+            font-size: 7.5pt;
             font-weight: bold;
-            margin-top: 18px;
-            padding: 6px 0;
+            margin-top: 12px;
+            padding: 4px 0;
         }
 
         @media print {
@@ -407,7 +406,7 @@
             .sheet-page {
                 box-shadow: none;
                 margin: 0;
-                padding: 9mm 11mm;
+                padding: 6mm 8mm;
                 width: 100%;
                 min-height: auto;
                 page-break-after: always;
@@ -417,7 +416,7 @@
                 page-break-after: auto;
                 break-after: auto;
             }
-            @page { size: letter portrait; margin: 8mm; }
+            @page { size: letter portrait; margin: 6mm; }
         }
     </style>
 </head>
@@ -694,14 +693,14 @@
                     <td style="width:22%; text-align:center; font-weight:bold;" id="out-nombre-minuta"></td>
                 </tr>
             </table>
-            <div class="section-line" style="margin-top:12px;">ASUNTOS TRATADOS:</div>
+            <div class="section-line">ASUNTOS TRATADOS:</div>
             <div class="asuntos-box" id="out-asuntos-tratados"></div>
-            <div class="section-line" style="margin-top:18px;">1.- INCIDENCIAS PRESENTADAS DURANTE LA SEMANA</div>
+            <div class="section-line">1.- INCIDENCIAS PRESENTADAS DURANTE LA SEMANA</div>
             <div class="check-inline">
                 <span>SI <span class="underline-val" id="out-p1-si"></span></span>
                 <span>NINGUNA <span class="underline-val" id="out-p1-no">X</span></span>
             </div>
-            <table class="word-table" style="margin-bottom:18px;">
+            <table class="word-table">
                 <thead>
                     <tr>
                         <th style="width:14%;">Modulo inhabilitado (si o no)</th>
@@ -711,14 +710,14 @@
                         <th style="width:28%;">Solución o situación actual</th>
                     </tr>
                 </thead>
-                <tbody id="out-p1-tbody"><tr><td style="height:26px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p1-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
             </table>
-            <div class="section-line" style="margin-top:18px;">2.- ACTUALIZACIONES DEL SISTEMA EFECTUADAS DURANTE LA SEMANA</div>
+            <div class="section-line">2.- ACTUALIZACIONES DEL SISTEMA EFECTUADAS DURANTE LA SEMANA</div>
             <div class="check-inline">
                 <span>SI <span class="underline-val" id="out-p2-si"></span></span>
                 <span>NINGUNA <span class="underline-val" id="out-p2-no">X</span></span>
             </div>
-            <table class="word-table" style="margin-bottom:18px;">
+            <table class="word-table">
                 <thead>
                     <tr>
                         <th style="width:14%;">FECHA</th>
@@ -728,14 +727,14 @@
                         <th style="width:28%;">OBSERVACIONES</th>
                     </tr>
                 </thead>
-                <tbody id="out-p2-tbody"><tr><td style="height:26px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p2-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
             </table>
-            <div class="section-line" style="margin-top:18px;">3.- FALLAS EN EL FUNCIONAMIENTO DEL EQUIPO DE CÓMPUTO Y/O PERIFÉRICOS</div>
+            <div class="section-line">3.- FALLAS EN EL FUNCIONAMIENTO DEL EQUIPO DE CÓMPUTO Y/O PERIFÉRICOS</div>
             <div class="check-inline">
                 <span>SI <span class="underline-val" id="out-p3-si"></span></span>
                 <span>NINGUNA <span class="underline-val" id="out-p3-no">X</span></span>
             </div>
-            <table class="word-table">
+            <table class="word-table" style="margin-bottom:0;">
                 <thead>
                     <tr>
                         <th style="width:16%;">FECHA</th>
@@ -744,7 +743,7 @@
                         <th style="width:28%;">INSTANCIA QUE RESOLVIÓ LA FALLA</th>
                     </tr>
                 </thead>
-                <tbody id="out-p3-tbody"><tr><td style="height:26px;"></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p3-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td></tr></tbody>
             </table>
         </div>
 
@@ -756,8 +755,8 @@
                     <td class="sgc-title-cell">INSTITUTO NACIONAL ELECTORAL<br>COAHUILA<br>SISTEMA DE GESTIÓN DE LA CALIDAD<br>MINUTA DE MESA DE TRABAJO SEMANAL EN MAC</td>
                 </tr>
             </table>
-            <div class="section-line" style="margin-top:20px;">4.- PADRÓN Y SOGEC ACTUALIZADOS</div>
-            <table class="word-table" style="margin-bottom:24px;">
+            <div class="section-line" style="margin-top:14px;">4.- PADRÓN Y SOGEC ACTUALIZADOS</div>
+            <table class="word-table" style="margin-bottom:16px;">
                 <thead>
                     <tr>
                         <th style="width:50%;">PADRON/ CORTE - FECHA DE ACTUALIZACIÓN</th>
@@ -766,14 +765,14 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="text-align:center; height:32px;" id="out-padron"></td>
+                        <td style="text-align:center; height:24px;" id="out-padron"></td>
                         <td style="text-align:center;" id="out-sogec"></td>
                     </tr>
                 </tbody>
             </table>
-            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:24px;">CARTOGRAFÍA</div>
-            <div class="section-line" style="margin-top:12px;">5.- CIF-05 GENERADAS</div>
-            <table class="word-table" style="margin-bottom:26px;">
+            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:16px;">CARTOGRAFÍA</div>
+            <div class="section-line">5.- CIF-05 GENERADAS</div>
+            <table class="word-table" style="margin-bottom:18px;">
                 <thead>
                     <tr>
                         <th style="width:20%;">FECHA DE CAPTURA</th>
@@ -782,16 +781,16 @@
                         <th style="width:32%;">SITUACIÓN ACTUAL DEL TRÁMITE</th>
                     </tr>
                 </thead>
-                <tbody id="out-p5-tbody"><tr><td style="height:32px;"></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p5-tbody"><tr><td style="height:24px;"></td><td></td><td></td><td></td></tr></tbody>
             </table>
-            <div class="section-line" style="margin-top:26px;">6.- SE ATENDIÓ ALGUN CIUDADANO EN SITUACIÓN DE CALLE</div>
-            <div class="check-inline" style="margin:14px 0 28px 0;">
+            <div class="section-line" style="margin-top:18px;">6.- SE ATENDIÓ ALGUN CIUDADANO EN SITUACIÓN DE CALLE</div>
+            <div class="check-inline" style="margin:10px 0 20px 0;">
                 <span>SI <span class="underline-val" id="out-p6-si"></span></span>
                 <span>NO <span class="underline-val" id="out-p6-no">X</span></span>
             </div>
-            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:24px;">DEPURACIÓN</div>
-            <div class="section-line" style="text-align:center; margin-bottom:10px;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL/ PROCESO EN EL QUE SE ENCUENTRA</div>
-            <table class="word-table">
+            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:16px;">DEPURACIÓN</div>
+            <div class="section-line" style="text-align:center; margin-bottom:8px;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL/ PROCESO EN EL QUE SE ENCUENTRA</div>
+            <table class="word-table" style="margin-bottom:0;">
                 <thead>
                     <tr>
                         <th style="width:22%;">DPI</th>
@@ -801,8 +800,8 @@
                     </tr>
                 </thead>
                 <tbody id="out-dep-tbody">
-                    <tr><td style="height:30px;"></td><td></td><td></td><td></td></tr>
-                    <tr><td style="height:30px;"></td><td></td><td></td><td></td></tr>
+                    <tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>
+                    <tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>
                 </tbody>
             </table>
         </div>
@@ -815,18 +814,18 @@
                     <td class="sgc-title-cell">INSTITUTO NACIONAL ELECTORAL<br>COAHUILA<br>SISTEMA DE GESTIÓN DE LA CALIDAD<br>MINUTA DE MESA DE TRABAJO SEMANAL EN MAC</td>
                 </tr>
             </table>
-            <div class="section-line" style="text-align:center; margin-top:22px;">SUPERVISIONES A MÓDULO REALIZADAS DURANTE LA SEMANA</div>
-            <div class="check-inline" style="margin:14px 0 22px 0;">
+            <div class="section-line" style="text-align:center; margin-top:16px;">SUPERVISIONES A MÓDULO REALIZADAS DURANTE LA SEMANA</div>
+            <div class="check-inline" style="margin:10px 0 16px 0;">
                 <span>SI <span class="underline-val" id="out-sup-si"></span></span>
                 <span>NO <span class="underline-val" id="out-sup-no">X</span></span>
             </div>
-            <div class="section-line" style="margin-top:20px;">AREA QUE SUPERVISÓ:</div>
-            <div class="check-inline" style="margin:12px 0 24px 0;">
+            <div class="section-line" style="margin-top:14px;">AREA QUE SUPERVISÓ:</div>
+            <div class="check-inline" style="margin:8px 0 18px 0;">
                 <span>VOCALÍA ESTATAL <span class="underline-val" id="out-area-est"></span></span>
                 <span>VOCALÍA DISTRITAL <span class="underline-val" id="out-area-dis"></span></span>
                 <span>JEFA DE OFICINA <span class="underline-val" id="out-area-jef"></span></span>
             </div>
-            <table class="word-table" style="margin-top:16px;">
+            <table class="word-table" style="margin-top:12px;">
                 <thead>
                     <tr>
                         <th style="width:50%;">INCIDENCIAS OBSERVADAS DURANTE LA SUPERVISIÓN</th>
@@ -835,8 +834,8 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="vertical-align:top; min-height:165px; height:165px; white-space:pre-line; padding:10px; line-height:1.45;" id="out-sup-inc"></td>
-                        <td style="vertical-align:top; min-height:165px; height:165px; white-space:pre-line; padding:10px; line-height:1.45;" id="out-sup-seg"></td>
+                        <td style="vertical-align:top; height:140px; white-space:pre-line; padding:8px; line-height:1.35;" id="out-sup-inc"></td>
+                        <td style="vertical-align:top; height:140px; white-space:pre-line; padding:8px; line-height:1.35;" id="out-sup-seg"></td>
                     </tr>
                 </tbody>
             </table>
@@ -860,12 +859,12 @@
                     <td class="sgc-title-cell">INSTITUTO NACIONAL ELECTORAL<br>COAHUILA<br>SISTEMA DE GESTIÓN DE LA CALIDAD<br>MINUTA DE MESA DE TRABAJO SEMANAL EN MAC</td>
                 </tr>
             </table>
-            <div class="section-line" style="text-align:center; margin-top:24px; margin-bottom:18px;">7.- COMPROMISOS ADOPTADOS EN LA MESA DE TRABAJO SEMANAL</div>
-            <table class="word-table">
+            <div class="section-line" style="text-align:center; margin-top:18px; margin-bottom:14px;">7.- COMPROMISOS ADOPTADOS EN LA MESA DE TRABAJO SEMANAL</div>
+            <table class="word-table" style="margin-bottom:0;">
                 <tbody>
                     <tr>
-                        <td style="width:50%; vertical-align:top; height:160px; white-space:pre-line; padding:10px; line-height:1.45;" id="out-comp-1"></td>
-                        <td style="width:50%; vertical-align:top; height:160px; white-space:pre-line; padding:10px; line-height:1.45;" id="out-comp-2"></td>
+                        <td style="width:50%; vertical-align:top; height:140px; white-space:pre-line; padding:8px; line-height:1.35;" id="out-comp-1"></td>
+                        <td style="width:50%; vertical-align:top; height:140px; white-space:pre-line; padding:8px; line-height:1.35;" id="out-comp-2"></td>
                     </tr>
                 </tbody>
             </table>
@@ -879,7 +878,7 @@
                     <td class="sgc-title-cell">INSTITUTO NACIONAL ELECTORAL<br>COAHUILA<br>SISTEMA DE GESTIÓN DE LA CALIDAD<br>MINUTA DE MESA DE TRABAJO SEMANAL EN MAC</td>
                 </tr>
             </table>
-            <div class="section-line" style="margin-top:20px; margin-bottom:12px;">CONTROL DE ASISTENCIA:</div>
+            <div class="section-line" style="margin-top:14px; margin-bottom:10px;">CONTROL DE ASISTENCIA:</div>
             <table class="word-table">
                 <thead>
                     <tr>
@@ -1282,7 +1281,7 @@
                     </tr>`;
                 });
             }
-            if (p1Tbody.innerHTML === "") p1Tbody.innerHTML = `<tr><td style="height:26px;"></td><td></td><td></td><td></td><td></td></tr>`;
+            if (p1Tbody.innerHTML === "") p1Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr>`;
 
             const p2Est = document.querySelector('input[name="p2_estado"]:checked').value;
             document.getElementById('out-p2-si').textContent = p2Est === "SI" ? "X" : "";
@@ -1300,7 +1299,7 @@
                     </tr>`;
                 });
             }
-            if (p2Tbody.innerHTML === "") p2Tbody.innerHTML = `<tr><td style="height:26px;"></td><td></td><td></td><td></td><td></td></tr>`;
+            if (p2Tbody.innerHTML === "") p2Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr>`;
 
             const p3Est = document.querySelector('input[name="p3_estado"]:checked').value;
             document.getElementById('out-p3-si').textContent = p3Est === "SI" ? "X" : "";
@@ -1317,7 +1316,7 @@
                     </tr>`;
                 });
             }
-            if (p3Tbody.innerHTML === "") p3Tbody.innerHTML = `<tr><td style="height:26px;"></td><td></td><td></td><td></td></tr>`;
+            if (p3Tbody.innerHTML === "") p3Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td></tr>`;
 
             document.getElementById('out-padron').textContent = document.getElementById('in-padron').value.toUpperCase();
             document.getElementById('out-sogec').textContent = document.getElementById('in-sogec').value.toUpperCase();
@@ -1335,7 +1334,7 @@
                     </tr>`;
                 });
             }
-            if (p5Tbody.innerHTML === "") p5Tbody.innerHTML = `<tr><td style="height:32px;"></td><td></td><td></td><td></td></tr>`;
+            if (p5Tbody.innerHTML === "") p5Tbody.innerHTML = `<tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>`;
 
             const p6Calle = document.querySelector('input[name="p6_calle"]:checked').value;
             document.getElementById('out-p6-si').textContent = p6Calle === "SI" ? "X" : "";
@@ -1355,7 +1354,7 @@
                 });
             }
             if (depTbody.innerHTML === "") {
-                depTbody.innerHTML = `<tr><td style="height:30px;"></td><td></td><td></td><td></td></tr><tr><td style="height:30px;"></td><td></td><td></td><td></td></tr>`;
+                depTbody.innerHTML = `<tr><td style="height:24px;"></td><td></td><td></td><td></td></tr><tr><td style="height:24px;"></td><td></td><td></td><td></td></tr>`;
             }
 
             const supEst = document.querySelector('input[name="sup_estado"]:checked').value;
@@ -1389,9 +1388,9 @@
                 const pue = r.querySelector('.asis-puesto').value.toUpperCase();
                 if (nom.trim() !== "") {
                     asisTbody.innerHTML += `<tr>
-                        <td style="font-weight:bold; padding:12px 8px;">${nom}</td>
-                        <td style="text-align:center; font-weight:bold; padding:12px 8px;">${pue}</td>
-                        <td style="height:38px; padding:12px 8px;"></td>
+                        <td style="font-weight:bold; padding:9px 6px;">${nom}</td>
+                        <td style="text-align:center; font-weight:bold; padding:9px 6px;">${pue}</td>
+                        <td style="height:28px; padding:9px 6px;"></td>
                     </tr>`;
                 }
             });
@@ -1461,14 +1460,19 @@
                     const pageEl = pages[i];
                     const prevShadow = pageEl.style.boxShadow;
                     const prevMargin = pageEl.style.marginBottom;
+                    const prevBreak = pageEl.style.pageBreakAfter;
+                    const prevBreakCss = pageEl.style.breakAfter;
+
                     pageEl.style.boxShadow = 'none';
                     pageEl.style.marginBottom = '0';
+                    pageEl.style.pageBreakAfter = 'avoid';
+                    pageEl.style.breakAfter = 'avoid';
 
                     const opt = {
-                        margin: [5, 6, 5, 6],
-                        image: { type: 'jpeg', quality: 0.92 },
+                        margin: 0,
+                        image: { type: 'jpeg', quality: 0.9 },
                         html2canvas: {
-                            scale: 1.3,
+                            scale: 1,
                             useCORS: true,
                             logging: false,
                             backgroundColor: '#ffffff',
@@ -1484,11 +1488,16 @@
                     }
 
                     const tempDoc = await PDFDocument.load(singlePageBuffer);
-                    const copied = await finalPdf.copyPages(tempDoc, tempDoc.getPageIndices());
+                    const totalTempPages = tempDoc.getPageCount();
+                    // Tomar únicamente la primera página renderizada de cada bloque para evitar hojas en blanco extras
+                    const indicesToCopy = totalTempPages > 1 ? [0] : tempDoc.getPageIndices();
+                    const copied = await finalPdf.copyPages(tempDoc, indicesToCopy);
                     copied.forEach(p => finalPdf.addPage(p));
 
                     pageEl.style.boxShadow = prevShadow;
                     pageEl.style.marginBottom = prevMargin;
+                    pageEl.style.pageBreakAfter = prevBreak;
+                    pageEl.style.breakAfter = prevBreakCss;
                 }
 
                 const fileInput = document.getElementById('in-anexo-pdf');
