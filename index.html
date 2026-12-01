@@ -197,6 +197,8 @@
         .btn:hover:not(:disabled) { opacity: 0.92; }
         .btn-add { background: #2563eb; color: white; }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
+        .btn-delete-reg { background: #dc2626; color: white; padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
+        .btn-refresh { background: #1d4ed8; color: white; padding: 8px 14px; font-size: 0.85rem; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
@@ -226,6 +228,42 @@
             text-align: center;
             display: none;
             word-break: break-word;
+        }
+
+        .records-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .records-table-wrap {
+            overflow-x: auto;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .records-table th,
+        .records-table td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .records-table th {
+            background: #f3f4f6;
+            color: #1f2937;
+            font-weight: bold;
+        }
+
+        .records-table tr:nth-child(even) td {
+            background: #fafafa;
         }
 
         .text-upper { text-transform: uppercase; }
@@ -651,6 +689,40 @@
             <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar para Siguiente Minuta</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
+
+        <!-- REGISTROS REALIZADOS EN FIRESTORE -->
+        <div class="card" style="margin-top:22px;">
+            <h2 class="card-title">🗂️ Registros Realizados en Firestore</h2>
+            <div class="records-toolbar">
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <select id="filtro-mac-registros" onchange="cargarRegistrosFirestore()" style="width:auto; min-width:170px;">
+                        <option value="">Todos los MAC</option>
+                        <option value="050351">MAC 050351</option>
+                        <option value="050353">MAC 050353</option>
+                        <option value="050354">MAC 050354</option>
+                    </select>
+                    <button type="button" class="btn btn-refresh" id="btn-refrescar-registros" onclick="cargarRegistrosFirestore()">🔄 Actualizar Lista</button>
+                </div>
+                <span id="contador-registros" style="font-size:0.85rem; color:#4b5563; font-weight:bold;"></span>
+            </div>
+            <div class="records-table-wrap">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>MAC</th>
+                            <th>No.</th>
+                            <th>Nombre / Minuta</th>
+                            <th>Fecha</th>
+                            <th>Responsable</th>
+                            <th style="text-align:center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-registros-firestore">
+                        <tr><td colspan="6" style="text-align:center; color:#6b7280;">Cargando registros...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- VISTA 2: 5 HOJAS SGC -->
@@ -897,7 +969,7 @@
 
     <script>
         const BORRADOR_KEY = "minutas_mac_borrador_v1";
-        const ASUNTOS_DEFAULT = "";
+        const ASUNTOS_DEFAULT = "MESA DE TRABAJO SEMANAL.\n-SE REALIZO EL ARQUEO.\n-SE NORMALIZO LA ENTREGA DE CREDENCIAL EN TIEMPO Y FORMA.\n-SE REALIZO LA VALIDACIÓN DE LAS CREDENCIALES DEVUELTAS A LA ENTREGA DE LA SEMANA.";
         const PLANTILLAS_MAC = {
             "050351": { responsable: "", firma_supervision: "", personal: [] },
             "050353": { responsable: "", firma_supervision: "", personal: [] },
@@ -905,6 +977,7 @@
         };
 
         let minutaGuardadaEnFirebase = false;
+        let limpiandoFormulario = false;
 
         function mostrarEstado(bg, color, html) {
             const status = document.getElementById("status-msg");
@@ -915,7 +988,24 @@
             status.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
 
+        function tieneDatosRelevantes(d) {
+            if (!d) return false;
+            return Boolean(
+                d.responsable ||
+                d.padron ||
+                d.sogec ||
+                d.horaInicio ||
+                d.horaFin ||
+                d.supInc ||
+                d.supSeg ||
+                d.comp1 ||
+                d.comp2 ||
+                (typeof d.asuntosTratados === "string" && d.asuntosTratados.trim() !== "")
+            );
+        }
+
         function guardarBorradorLocal() {
+            if (limpiandoFormulario) return;
             try {
                 const asistencia = [];
                 document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
@@ -947,6 +1037,12 @@
                     comp2: document.getElementById('in-comp-2').value,
                     asistencia
                 };
+
+                if (!tieneDatosRelevantes(draft)) {
+                    localStorage.removeItem(BORRADOR_KEY);
+                    return;
+                }
+
                 localStorage.setItem(BORRADOR_KEY, JSON.stringify(draft));
             } catch (e) {
                 console.warn("No se pudo guardar borrador local:", e);
@@ -958,13 +1054,17 @@
                 const raw = localStorage.getItem(BORRADOR_KEY);
                 if (!raw) return false;
                 const d = JSON.parse(raw);
-                const tieneContenido = !!(d.mac || d.responsable || d.padron || d.sogec || d.comp1 || d.comp2 || (d.asuntosTratados && d.asuntosTratados.trim() !== ASUNTOS_DEFAULT));
-                if (!tieneContenido) return false;
-
-                if (!confirm("Se encontró un borrador sin guardar en este navegador. ¿Desea recuperarlo?")) {
+                if (!tieneDatosRelevantes(d)) {
+                    localStorage.removeItem(BORRADOR_KEY);
                     return false;
                 }
 
+                if (!confirm("Se encontró un borrador sin guardar en este navegador. ¿Desea recuperarlo?")) {
+                    localStorage.removeItem(BORRADOR_KEY);
+                    return false;
+                }
+
+                limpiandoFormulario = true;
                 if (d.mac) document.getElementById('in-mac').value = d.mac;
                 if (d.mac === "OTRO") document.getElementById('box-mac-otro').style.display = "block";
                 document.getElementById('in-mac-custom').value = d.macCustom || "";
@@ -974,7 +1074,7 @@
                 document.getElementById('in-hora-inicio').value = d.horaInicio || "";
                 document.getElementById('in-hora-fin').value = d.horaFin || "";
                 document.getElementById('in-responsable').value = d.responsable || "";
-                document.getElementById('in-asuntos-tratados').value = d.asuntosTratados !== undefined ? d.asuntosTratados : ASUNTOS_DEFAULT;
+                document.getElementById('in-asuntos-tratados').value = d.asuntosTratados || "";
                 document.getElementById('in-padron').value = d.padron || "";
                 document.getElementById('in-sogec').value = d.sogec || "";
 
@@ -999,26 +1099,35 @@
                     document.getElementById('asistencia-rows').innerHTML = "";
                     d.asistencia.forEach(p => addAsistenciaRow(p.nombre, p.puesto));
                 }
+                limpiandoFormulario = false;
                 return true;
             } catch (e) {
+                limpiandoFormulario = false;
                 console.warn("Error al restaurar borrador:", e);
                 return false;
             }
         }
 
         window.onload = function() {
+            limpiandoFormulario = true;
             const hoy = new Date().toISOString().split('T')[0];
             document.getElementById('in-fecha').value = hoy;
             document.getElementById('in-asuntos-tratados').value = ASUNTOS_DEFAULT;
             actualizarSemana();
             addAsistenciaRow("", "RM");
+            limpiandoFormulario = false;
+
             restaurarBorradorLocal();
             registrarCambiosFormulario();
+            if (window.cargarRegistrosFirestore) {
+                window.cargarRegistrosFirestore();
+            }
         };
 
         function registrarCambiosFormulario() {
             const formEl = document.getElementById('form-ui');
             const onChange = () => {
+                if (limpiandoFormulario) return;
                 minutaGuardadaEnFirebase = false;
                 guardarBorradorLocal();
             };
@@ -1191,44 +1300,52 @@
                 if (!confirmar) return;
             }
 
-            const numActual = parseInt(document.getElementById('in-num-minuta').value, 10);
-            const siguienteNum = !isNaN(numActual) ? numActual + 1 : "";
+            limpiandoFormulario = true;
+            try {
+                const numActual = parseInt(document.getElementById('in-num-minuta').value, 10);
+                const siguienteNum = !isNaN(numActual) ? numActual + 1 : "";
 
-            document.getElementById('in-hora-inicio').value = "";
-            document.getElementById('in-hora-fin').value = "";
-            document.getElementById('in-asuntos-tratados').value = ASUNTOS_DEFAULT;
-            document.getElementById('in-padron').value = "";
-            document.getElementById('in-sogec').value = "";
-            document.getElementById('in-sup-incidencias').value = "";
-            document.getElementById('in-sup-seguimiento').value = "";
-            document.getElementById('in-comp-1').value = "";
-            document.getElementById('in-comp-2').value = "";
-            document.getElementById('in-anexo-pdf').value = "";
-            document.getElementById('file-info').textContent = "";
+                document.getElementById('in-hora-inicio').value = "";
+                document.getElementById('in-hora-fin').value = "";
+                document.getElementById('in-asuntos-tratados').value = "";
+                document.getElementById('in-padron').value = "";
+                document.getElementById('in-sogec').value = "";
+                document.getElementById('in-sup-incidencias').value = "";
+                document.getElementById('in-sup-seguimiento').value = "";
+                document.getElementById('in-comp-1').value = "";
+                document.getElementById('in-comp-2').value = "";
+                document.getElementById('in-anexo-pdf').value = "";
+                document.getElementById('file-info').textContent = "";
 
-            document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
-            document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
-            document.querySelector('input[name="p3_estado"][value="NINGUNA"]').checked = true;
-            document.querySelector('input[name="p5_estado"][value="NO"]').checked = true;
-            document.querySelector('input[name="p6_calle"][value="NO"]').checked = true;
-            document.querySelector('input[name="dep_estado"][value="NO"]').checked = true;
-            document.querySelector('input[name="sup_estado"][value="NO"]').checked = true;
-            document.querySelector('input[name="sup_area"][value="JEFA"]').checked = true;
+                document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p3_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p5_estado"][value="NO"]').checked = true;
+                document.querySelector('input[name="p6_calle"][value="NO"]').checked = true;
+                document.querySelector('input[name="dep_estado"][value="NO"]').checked = true;
+                document.querySelector('input[name="sup_estado"][value="NO"]').checked = true;
+                document.querySelector('input[name="sup_area"][value="JEFA"]').checked = true;
 
-            ['p1-box', 'p2-box', 'p3-box', 'p5-box', 'dep-box', 'sup-box'].forEach(id => {
-                document.getElementById(id).style.display = 'none';
-            });
-            ['p1-rows', 'p2-rows', 'p3-rows', 'p5-rows', 'dep-rows'].forEach(id => {
-                document.getElementById(id).innerHTML = '';
-            });
+                ['p1-box', 'p2-box', 'p3-box', 'p5-box', 'dep-box', 'sup-box'].forEach(id => {
+                    document.getElementById(id).style.display = 'none';
+                });
+                ['p1-rows', 'p2-rows', 'p3-rows', 'p5-rows', 'dep-rows'].forEach(id => {
+                    document.getElementById(id).innerHTML = '';
+                });
 
-            const hoy = new Date().toISOString().split('T')[0];
-            document.getElementById('in-fecha').value = hoy;
-            document.getElementById('in-num-minuta').value = siguienteNum;
-            actualizarSemana();
+                const hoy = new Date().toISOString().split('T')[0];
+                document.getElementById('in-fecha').value = hoy;
+                document.getElementById('in-num-minuta').value = siguienteNum;
+                actualizarSemana();
 
-            localStorage.removeItem(BORRADOR_KEY);
-            minutaGuardadaEnFirebase = false;
+                localStorage.removeItem(BORRADOR_KEY);
+                minutaGuardadaEnFirebase = false;
+            } finally {
+                setTimeout(() => {
+                    localStorage.removeItem(BORRADOR_KEY);
+                    limpiandoFormulario = false;
+                }, 0);
+            }
 
             mostrarEstado('#e0f2fe', '#075985', '🧹 Formulario limpiado y listo para la siguiente minuta.');
         }
@@ -1489,7 +1606,6 @@
 
                     const tempDoc = await PDFDocument.load(singlePageBuffer);
                     const totalTempPages = tempDoc.getPageCount();
-                    // Tomar únicamente la primera página renderizada de cada bloque para evitar hojas en blanco extras
                     const indicesToCopy = totalTempPages > 1 ? [0] : tempDoc.getPageIndices();
                     const copied = await finalPdf.copyPages(tempDoc, indicesToCopy);
                     copied.forEach(p => finalPdf.addPage(p));
@@ -1555,12 +1671,20 @@
                 creadoEn: new Date().toISOString()
             };
         }
+
+        function escapeHTML(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
     </script>
 
     <!-- INTEGRACIÓN FIREBASE (SOLO FIRESTORE GRATUITO + DESCARGA LOCAL DE PDF) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, collection, addDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -1581,6 +1705,81 @@
             } catch (e) {
                 console.warn("No se pudo leer catálogo MAC de Firebase:", e);
                 return null;
+            }
+        };
+
+        window.cargarRegistrosFirestore = async function() {
+            const tbody = document.getElementById("tbody-registros-firestore");
+            const contador = document.getElementById("contador-registros");
+            const filtroMac = document.getElementById("filtro-mac-registros")?.value || "";
+            if (!tbody) return;
+
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Cargando registros...</td></tr>`;
+
+            try {
+                const snap = await getDocs(collection(db, "minutas"));
+                const items = [];
+                snap.forEach(docSnap => {
+                    const data = docSnap.data() || {};
+                    if (!filtroMac || data.mac === filtroMac) {
+                        items.push({ id: docSnap.id, ...data });
+                    }
+                });
+
+                items.sort((a, b) => {
+                    const fA = a.creadoEn || a.fecha || "";
+                    const fB = b.creadoEn || b.fecha || "";
+                    return fB.localeCompare(fA);
+                });
+
+                if (contador) {
+                    contador.textContent = `${items.length} registro(s) encontrado(s)`;
+                }
+
+                if (items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">No hay minutas registradas con ese criterio.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map(item => {
+                    const titulo = escapeHTML(item.nombreGuardado || item.nombreMinuta || "SIN NOMBRE");
+                    const macTxt = escapeHTML(item.mac || "-");
+                    const numTxt = escapeHTML(item.numMinuta || "-");
+                    const fecTxt = escapeHTML(item.fecha ? formatearFechaMX(item.fecha) : "-");
+                    const respTxt = escapeHTML(item.responsable || "-");
+                    return `
+                        <tr>
+                            <td><strong>${macTxt}</strong></td>
+                            <td style="text-align:center;">${numTxt}</td>
+                            <td>${titulo}</td>
+                            <td>${fecTxt}</td>
+                            <td>${respTxt}</td>
+                            <td style="text-align:center;">
+                                <button type="button" class="btn-delete-reg" onclick="eliminarRegistroFirestore('${item.id}', '${titulo.replace(/'/g, "\\'")}', '${macTxt}')">🗑️ Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (err) {
+                console.error("Error al listar minutas:", err);
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error al cargar registros: ${escapeHTML(err?.message || err)}</td></tr>`;
+            }
+        };
+
+        window.eliminarRegistroFirestore = async function(idDoc, nombreReg, macReg) {
+            if (!idDoc) return;
+            const confirmar = confirm(
+                `🗑️ ¿Desea eliminar permanentemente este registro de Firestore?\n\n• MAC: ${macReg}\n• Minuta: ${nombreReg}\n\nEsta acción no se puede deshacer.`
+            );
+            if (!confirmar) return;
+
+            try {
+                await deleteDoc(doc(db, "minutas", idDoc));
+                mostrarEstado("#d1fae5", "#065f46", `🗑️ Registro <strong>${escapeHTML(nombreReg)}</strong> eliminado de Firestore.`);
+                await window.cargarRegistrosFirestore();
+            } catch (err) {
+                console.error("Error al eliminar minuta:", err);
+                mostrarEstado("#fee2e2", "#991b1b", `❌ No se pudo eliminar el registro: ${escapeHTML(err?.code || err?.message || err)}`);
             }
         };
 
@@ -1646,6 +1845,8 @@
                 await addDoc(collection(db, "minutas"), payload);
 
                 minutaGuardadaEnFirebase = true;
+                localStorage.removeItem(BORRADOR_KEY);
+                await window.cargarRegistrosFirestore();
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
