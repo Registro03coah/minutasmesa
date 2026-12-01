@@ -273,7 +273,7 @@
         }
 
         .vb-pass-input-wrap input {
-            padding-right: 42px;
+            padding-right: 68px;
         }
 
         .btn-toggle-pass {
@@ -281,20 +281,19 @@
             right: 6px;
             top: 50%;
             transform: translateY(-50%);
-            background: transparent;
-            border: none;
-            color: #4b5563;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            color: #374151;
             cursor: pointer;
-            padding: 4px 6px;
-            font-size: 0.85rem;
+            padding: 3px 8px;
+            font-size: 0.78rem;
             font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
         }
 
         .btn-toggle-pass:hover {
             color: var(--ine-pink);
+            border-color: var(--ine-pink);
         }
 
         .btn-validar-pass {
@@ -310,6 +309,17 @@
 
         .btn-validar-pass:hover {
             background: #111827;
+        }
+
+        .btn-cancelar-pass {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.84rem;
         }
 
         .vb-status {
@@ -801,7 +811,7 @@
                     <strong>Vocal Distrital:</strong> MSTRO. IVÁN CHAVEZ HIDALGO
                 </div>
                 <label class="vb-check-label">
-                    <input type="checkbox" id="in-vb-vocal" onchange="manejarCambioVistoBueno(this)">
+                    <input type="checkbox" id="in-vb-vocal" onclick="manejarClickVistoBueno(event)">
                     <span>Autorizo el documento para proceder a guardar</span>
                 </label>
 
@@ -821,10 +831,10 @@
                                 class="btn-toggle-pass"
                                 id="btn-toggle-pass"
                                 onclick="alternarVistaPassword()"
-                                title="Mostrar u ocultar contraseña"
                             >Ver</button>
                         </div>
                         <button type="button" class="btn-validar-pass" onclick="validarPasswordVocal()">Confirmar</button>
+                        <button type="button" class="btn-cancelar-pass" onclick="cancelarPanelPassword()">Cancelar</button>
                     </div>
                 </div>
 
@@ -1111,6 +1121,7 @@
         let limpiandoFormulario = false;
         let registroEditandoId = null;
         let vbAutorizado = false;
+        let vbSolicitandoClave = false;
 
         function sincronizarBotonesAutorizacion() {
             const btnImprimir = document.getElementById("btn-imprimir-directo");
@@ -1133,27 +1144,44 @@
             return `${BORRADOR_PREFIX}${mac || "SIN_MAC"}`;
         }
 
-        function actualizarEstadoVisualVB() {
+        function resetearInputPassword() {
+            const inputPass = document.getElementById("in-vb-password");
+            const btnToggle = document.getElementById("btn-toggle-pass");
+            if (inputPass) {
+                inputPass.value = "";
+                inputPass.type = "password";
+            }
+            if (btnToggle) btnToggle.textContent = "Ver";
+        }
+
+        function actualizarEstadoVisualVB(enfocarCampo = false) {
             const chk = document.getElementById("in-vb-vocal");
             const panel = document.getElementById("vb-pass-panel");
             const txt = document.getElementById("vb-estado-texto");
 
             if (chk) chk.checked = vbAutorizado;
-            if (panel) panel.style.display = chk && chk.checked && !vbAutorizado ? "block" : "none";
+            if (panel) panel.style.display = (!vbAutorizado && vbSolicitandoClave) ? "block" : "none";
 
             if (txt) {
                 if (vbAutorizado) {
                     txt.style.color = "#065f46";
                     txt.textContent = "Autorizado por MSTRO. IVÁN CHAVEZ HIDALGO";
-                } else if (chk && chk.checked) {
+                } else if (vbSolicitandoClave) {
                     txt.style.color = "#b45309";
-                    txt.textContent = "Ingrese la contraseña y presione Confirmar";
+                    txt.textContent = "Escriba la contraseña y presione Confirmar";
                 } else {
                     txt.style.color = "#b45309";
                     txt.textContent = "Pendiente de autorización (solo Vista Previa habilitada)";
                 }
             }
             sincronizarBotonesAutorizacion();
+
+            if (enfocarCampo && !vbAutorizado && vbSolicitandoClave) {
+                setTimeout(() => {
+                    const inputPass = document.getElementById("in-vb-password");
+                    if (inputPass) inputPass.focus();
+                }, 0);
+            }
         }
 
         function alternarVistaPassword() {
@@ -1165,29 +1193,29 @@
             btnToggle.textContent = esOculta ? "Ocultar" : "Ver";
         }
 
-        function resetearInputPassword() {
-            const inputPass = document.getElementById("in-vb-password");
-            const btnToggle = document.getElementById("btn-toggle-pass");
-            if (inputPass) {
-                inputPass.value = "";
-                inputPass.type = "password";
-            }
-            if (btnToggle) btnToggle.textContent = "Ver";
-        }
-
-        function manejarCambioVistoBueno(checkbox) {
+        function manejarClickVistoBueno(ev) {
+            if (ev) ev.preventDefault();
             if (limpiandoFormulario) return;
-            if (!checkbox.checked) {
+
+            if (vbAutorizado) {
                 vbAutorizado = false;
+                vbSolicitandoClave = false;
                 resetearInputPassword();
-                actualizarEstadoVisualVB();
+                actualizarEstadoVisualVB(false);
                 guardarBorradorLocal();
                 return;
             }
-            vbAutorizado = false;
+
+            vbSolicitandoClave = !vbSolicitandoClave;
             resetearInputPassword();
-            actualizarEstadoVisualVB();
-            document.getElementById("in-vb-password")?.focus();
+            actualizarEstadoVisualVB(vbSolicitandoClave);
+        }
+
+        function cancelarPanelPassword() {
+            vbAutorizado = false;
+            vbSolicitandoClave = false;
+            resetearInputPassword();
+            actualizarEstadoVisualVB(false);
         }
 
         function validarPasswordVocal() {
@@ -1195,12 +1223,14 @@
             const clave = inputPass ? inputPass.value : "";
             if (clave === CLAVE_VB_VOCAL) {
                 vbAutorizado = true;
+                vbSolicitandoClave = false;
                 resetearInputPassword();
-                actualizarEstadoVisualVB();
+                actualizarEstadoVisualVB(false);
                 guardarBorradorLocal();
             } else {
                 vbAutorizado = false;
-                actualizarEstadoVisualVB();
+                vbSolicitandoClave = true;
+                actualizarEstadoVisualVB(false);
                 alert("Contraseña incorrecta.");
                 if (inputPass) {
                     inputPass.value = "";
@@ -1356,8 +1386,9 @@
                 document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
 
                 vbAutorizado = Boolean(d.vbVocal);
+                vbSolicitandoClave = false;
                 resetearInputPassword();
-                actualizarEstadoVisualVB();
+                actualizarEstadoVisualVB(false);
 
                 const rmNombre = document.getElementById('in-responsable').value || RESPONSABLES_MAC[macVal] || "";
                 document.getElementById('asistencia-rows').innerHTML = "";
@@ -1421,8 +1452,9 @@
             document.getElementById('in-asuntos-tratados').value = "";
             document.getElementById('in-sup-nombre').value = CARGOS_SUPERVISION.JEFA;
             vbAutorizado = false;
+            vbSolicitandoClave = false;
             resetearInputPassword();
-            actualizarEstadoVisualVB();
+            actualizarEstadoVisualVB(false);
             registroEditandoId = null;
             actualizarBadgeEdicion();
             addAsistenciaRow("", "RM");
@@ -1652,8 +1684,9 @@
                 document.getElementById('in-anexo-pdf').value = "";
                 document.getElementById('file-info').textContent = "";
                 vbAutorizado = false;
+                vbSolicitandoClave = false;
                 resetearInputPassword();
-                actualizarEstadoVisualVB();
+                actualizarEstadoVisualVB(false);
 
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
                 document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
