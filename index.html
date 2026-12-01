@@ -1414,50 +1414,90 @@
             window.print();
         }
 
+        async function esperarRenderizadoImagenes(contenedor) {
+            const imgs = Array.from(contenedor.querySelectorAll("img"));
+            await Promise.all(
+                imgs.map(img => {
+                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                    return new Promise(resolve => {
+                        const timer = setTimeout(resolve, 2500);
+                        img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
+                        img.addEventListener("error", () => { clearTimeout(timer); resolve(); }, { once: true });
+                    });
+                })
+            );
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+
         async function construirPDFBytes() {
             poblarPlantilla();
             const pages = document.querySelectorAll('#document-container .sheet-page');
             const docContainer = document.getElementById('document-container');
             const wasHidden = !docContainer.classList.contains('show-preview');
-            if (wasHidden) docContainer.classList.add('show-preview');
+
+            if (wasHidden) {
+                docContainer.style.display = 'block';
+                docContainer.style.position = 'fixed';
+                docContainer.style.left = '-9999px';
+                docContainer.style.top = '0';
+                docContainer.style.zIndex = '-1';
+            }
+
+            await esperarRenderizadoImagenes(docContainer);
 
             const { PDFDocument } = PDFLib;
             const finalPdf = await PDFDocument.create();
 
-            for (let i = 0; i < pages.length; i++) {
-                const pageEl = pages[i];
-                const prevShadow = pageEl.style.boxShadow;
-                const prevMargin = pageEl.style.marginBottom;
-                pageEl.style.boxShadow = 'none';
-                pageEl.style.marginBottom = '0';
+            try {
+                for (let i = 0; i < pages.length; i++) {
+                    const pageEl = pages[i];
+                    const prevShadow = pageEl.style.boxShadow;
+                    const prevMargin = pageEl.style.marginBottom;
+                    pageEl.style.boxShadow = 'none';
+                    pageEl.style.marginBottom = '0';
 
-                const opt = {
-                    margin: [5, 6, 5, 6],
-                    image: { type: 'jpeg', quality: 0.96 },
-                    html2canvas: { scale: 1.8, useCORS: true, allowTaint: true },
-                    jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
-                };
+                    const opt = {
+                        margin: [5, 6, 5, 6],
+                        image: { type: 'jpeg', quality: 0.92 },
+                        html2canvas: {
+                            scale: 1.5,
+                            useCORS: true,
+                            logging: false,
+                            backgroundColor: '#ffffff',
+                            windowWidth: pageEl.scrollWidth,
+                            windowHeight: pageEl.scrollHeight
+                        },
+                        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+                    };
 
-                const singlePageBuffer = await html2pdf().set(opt).from(pageEl).outputPdf('arraybuffer');
-                const tempDoc = await PDFDocument.load(singlePageBuffer);
-                const copied = await finalPdf.copyPages(tempDoc, tempDoc.getPageIndices());
-                copied.forEach(p => finalPdf.addPage(p));
+                    const singlePageBuffer = await html2pdf().set(opt).from(pageEl).outputPdf('arraybuffer');
+                    const tempDoc = await PDFDocument.load(singlePageBuffer);
+                    const copied = await finalPdf.copyPages(tempDoc, tempDoc.getPageIndices());
+                    copied.forEach(p => finalPdf.addPage(p));
 
-                pageEl.style.boxShadow = prevShadow;
-                pageEl.style.marginBottom = prevMargin;
+                    pageEl.style.boxShadow = prevShadow;
+                    pageEl.style.marginBottom = prevMargin;
+                }
+
+                const fileInput = document.getElementById('in-anexo-pdf');
+                if (fileInput.files.length > 0) {
+                    const anexoBytes = await fileInput.files[0].arrayBuffer();
+                    const anexoPdf = await PDFDocument.load(anexoBytes);
+                    const copiedAnexo = await finalPdf.copyPages(anexoPdf, anexoPdf.getPageIndices());
+                    copiedAnexo.forEach(p => finalPdf.addPage(p));
+                }
+
+                return await finalPdf.save();
+            } finally {
+                if (wasHidden) {
+                    docContainer.style.display = '';
+                    docContainer.style.position = '';
+                    docContainer.style.left = '';
+                    docContainer.style.top = '';
+                    docContainer.style.zIndex = '';
+                    docContainer.classList.remove('show-preview');
+                }
             }
-
-            if (wasHidden) docContainer.classList.remove('show-preview');
-
-            const fileInput = document.getElementById('in-anexo-pdf');
-            if (fileInput.files.length > 0) {
-                const anexoBytes = await fileInput.files[0].arrayBuffer();
-                const anexoPdf = await PDFDocument.load(anexoBytes);
-                const copiedAnexo = await finalPdf.copyPages(anexoPdf, anexoPdf.getPageIndices());
-                copiedAnexo.forEach(p => finalPdf.addPage(p));
-            }
-
-            return await finalPdf.save();
         }
 
         function recolectarDatosMinuta(nombreGuardado, pdfUrl) {
