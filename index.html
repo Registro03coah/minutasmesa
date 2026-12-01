@@ -505,22 +505,33 @@
         .signatures-box {
             display: flex;
             justify-content: space-between;
-            margin-top: 48px;
+            margin-top: 28px;
             margin-bottom: 14px;
             text-align: center;
             font-size: 7.8pt;
             font-weight: bold;
         }
 
-        .sig-col { width: 44%; }
+        .sig-col { width: 45%; }
 
         .sig-name-space {
-            min-height: 44px;
+            min-height: 56px;
             display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            padding-bottom: 4px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 3px;
             font-weight: bold;
+        }
+
+        .sig-rubrica-img {
+            max-height: 40px;
+            max-width: 145px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 2px auto;
         }
 
         .sig-line {
@@ -1040,11 +1051,17 @@
             </table>
             <div class="signatures-box">
                 <div class="sig-col">
-                    <div class="sig-name-space" id="out-firma-sup-nombre"></div>
+                    <div class="sig-name-space">
+                        <img id="out-firma-sup-img" src="" alt="Firma Responsable Supervisión" class="sig-rubrica-img" style="display:none;" crossorigin="anonymous">
+                        <span id="out-firma-sup-nombre"></span>
+                    </div>
                     <div class="sig-line">RESPONSABLE DE LA SUPERVISIÓN<br>NOMBRE Y FIRMA</div>
                 </div>
                 <div class="sig-col">
-                    <div class="sig-name-space" id="out-firma-rm-nombre"></div>
+                    <div class="sig-name-space">
+                        <img id="out-firma-rm-img" src="" alt="Firma Responsable Módulo" class="sig-rubrica-img" style="display:none;" crossorigin="anonymous">
+                        <span id="out-firma-rm-nombre"></span>
+                    </div>
                     <div class="sig-line">RESPONSABLE DE MÓDULO<br>NOMBRE Y FIRMA</div>
                 </div>
             </div>
@@ -1116,6 +1133,59 @@
             "050353": "firmas_050353.png",
             "050354": "firmas_050354.png"
         };
+
+        // Firmas individuales en GitHub con el nombre.png de cada uno
+        const FIRMAS_POR_NOMBRE = {
+            "DIANA AGUILAR TORRES": "diana.png",
+            "NOE APOLINAR LINARES GONZALEZ": "noe.png",
+            "RICARDO SOLAR SALAS": "solar.png",
+            "ARNOLDO MONTENEGRO GARZA": "arnoldo.png"
+        };
+
+        function normalizarNombreFirma(texto) {
+            return (texto || "")
+                .toUpperCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function obtenerRutaFirmaPersona(nombre) {
+            const norm = normalizarNombreFirma(nombre);
+            if (!norm) return "";
+            for (const [clave, archivo] of Object.entries(FIRMAS_POR_NOMBRE)) {
+                if (norm === clave || norm.includes(clave.split(" ")[0]) && norm.includes(clave.split(" ")[1])) {
+                    return archivo;
+                }
+            }
+            if (norm.includes("DIANA") && norm.includes("AGUILAR")) return "diana.png";
+            if (norm.includes("NOE") && norm.includes("LINARES")) return "noe.png";
+            if (norm.includes("RICARDO") && norm.includes("SOLAR")) return "solar.png";
+            if (norm.includes("ARNOLDO") && norm.includes("MONTENEGRO")) return "arnoldo.png";
+            return "";
+        }
+
+        function asignarFirmaEnElemento(imgEl, nombre) {
+            if (!imgEl) return;
+            const ruta = obtenerRutaFirmaPersona(nombre);
+            if (!ruta) {
+                imgEl.style.display = "none";
+                imgEl.removeAttribute("src");
+                return;
+            }
+            imgEl.onerror = function() {
+                if (!this.dataset.triedFallback && ruta.endsWith(".png")) {
+                    this.dataset.triedFallback = "1";
+                    this.src = ruta.replace(/\.png$/i, ".jpg");
+                } else {
+                    this.style.display = "none";
+                }
+            };
+            delete imgEl.dataset.triedFallback;
+            imgEl.style.display = "block";
+            imgEl.src = ruta;
+        }
 
         let minutaGuardadaEnFirebase = false;
         let limpiandoFormulario = false;
@@ -1845,6 +1915,8 @@
             document.getElementById('out-sup-si').textContent = supEst === "SI" ? "X" : "";
             document.getElementById('out-sup-no').textContent = supEst === "NO" ? "X" : "";
 
+            const supNombreVal = document.getElementById('in-sup-nombre').value.toUpperCase();
+
             if (supEst === "SI") {
                 const area = document.querySelector('input[name="sup_area"]:checked').value;
                 document.getElementById('out-area-est').textContent = area === "ESTATAL" ? "X" : "";
@@ -1852,15 +1924,20 @@
                 document.getElementById('out-area-jef').textContent = area === "JEFA" ? "X" : "";
                 document.getElementById('out-sup-inc').textContent = document.getElementById('in-sup-incidencias').value.toUpperCase();
                 document.getElementById('out-sup-seg').textContent = document.getElementById('in-sup-seguimiento').value.toUpperCase();
+                document.getElementById('out-firma-sup-nombre').textContent = supNombreVal;
+                asignarFirmaEnElemento(document.getElementById('out-firma-sup-img'), supNombreVal);
             } else {
                 document.getElementById('out-area-est').textContent = "";
                 document.getElementById('out-area-dis').textContent = "";
                 document.getElementById('out-area-jef').textContent = "";
                 document.getElementById('out-sup-inc').textContent = "";
                 document.getElementById('out-sup-seg').textContent = "";
+                document.getElementById('out-firma-sup-nombre').textContent = "";
+                asignarFirmaEnElemento(document.getElementById('out-firma-sup-img'), "");
             }
-            document.getElementById('out-firma-sup-nombre').textContent = document.getElementById('in-sup-nombre').value.toUpperCase();
+
             document.getElementById('out-firma-rm-nombre').textContent = resp;
+            asignarFirmaEnElemento(document.getElementById('out-firma-rm-img'), resp);
 
             document.getElementById('out-comp-1').textContent = document.getElementById('in-comp-1').value.toUpperCase();
             document.getElementById('out-comp-2').textContent = document.getElementById('in-comp-2').value.toUpperCase();
@@ -1905,7 +1982,7 @@
         }
 
         async function esperarRenderizadoImagenes(contenedor) {
-            const imgs = Array.from(contenedor.querySelectorAll("img")).filter(i => i.getAttribute("src"));
+            const imgs = Array.from(contenedor.querySelectorAll("img")).filter(i => i.getAttribute("src") && i.style.display !== "none");
             await Promise.all(
                 imgs.map(img => {
                     if (img.complete && img.naturalWidth > 0) return Promise.resolve();
