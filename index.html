@@ -109,6 +109,7 @@
         }
 
         input[type="text"],
+        input[type="password"],
         input[type="date"],
         input[type="time"],
         input[type="number"],
@@ -190,8 +191,9 @@
         }
 
         .btn:disabled {
-            opacity: 0.6;
+            opacity: 0.45;
             cursor: not-allowed;
+            filter: grayscale(0.4);
         }
 
         .btn:hover:not(:disabled) { opacity: 0.92; }
@@ -247,6 +249,67 @@
             height: 20px;
             accent-color: var(--ine-pink);
             cursor: pointer;
+        }
+
+        .vb-pass-panel {
+            margin-top: 12px;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        .vb-pass-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .vb-pass-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .vb-pass-input-wrap input {
+            padding-right: 42px;
+        }
+
+        .btn-toggle-pass {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #4b5563;
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-toggle-pass:hover {
+            color: var(--ine-pink);
+        }
+
+        .btn-validar-pass {
+            background: #1f2937;
+            color: white;
+            padding: 9px 14px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.86rem;
+        }
+
+        .btn-validar-pass:hover {
+            background: #111827;
         }
 
         .vb-status {
@@ -307,7 +370,7 @@
             background: white;
             width: 196mm;
             min-height: 254mm;
-            padding: 8mm 10mm;
+            padding: 7.5mm 9.5mm;
             margin-bottom: 14px;
             box-shadow: 0 0 12px rgba(0,0,0,0.15);
             page-break-after: always;
@@ -327,7 +390,7 @@
         .sgc-header-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .sgc-header-table td {
@@ -339,12 +402,12 @@
             width: 25%;
             text-align: center;
             padding: 4px;
-            height: 56px;
+            height: 52px;
         }
 
         .logo-slot {
             width: 100%;
-            height: 48px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -352,7 +415,7 @@
 
         .sgc-logo-img {
             max-width: 100%;
-            max-height: 46px;
+            max-height: 42px;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -361,9 +424,9 @@
         .sgc-title-cell {
             width: 75%;
             text-align: center;
-            font-size: 8.2pt;
+            font-size: 8pt;
             font-weight: bold;
-            line-height: 1.32;
+            line-height: 1.28;
             color: #111;
             padding: 4px 8px;
         }
@@ -371,13 +434,13 @@
         .word-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
-            font-size: 7.6pt;
+            margin-bottom: 8px;
+            font-size: 7.4pt;
         }
 
         .word-table th, .word-table td {
             border: 0.75px solid #111;
-            padding: 4.5px 6px;
+            padding: 3.5px 5px;
             vertical-align: middle;
         }
 
@@ -398,27 +461,27 @@
 
         .asuntos-box {
             border: 0.75px solid #111;
-            padding: 8px 10px;
-            margin: 5px 0 12px 0;
-            font-size: 7.6pt;
+            padding: 6px 8px;
+            margin: 4px 0 8px 0;
+            font-size: 7.4pt;
             font-weight: bold;
-            line-height: 1.4;
+            line-height: 1.32;
             white-space: pre-line;
-            min-height: 76px;
+            min-height: 58px;
         }
 
         .section-line {
-            font-size: 8pt;
+            font-size: 7.7pt;
             font-weight: bold;
-            margin: 10px 0 5px 0;
+            margin: 7px 0 4px 0;
         }
 
         .check-inline {
             display: flex;
             justify-content: space-around;
-            font-size: 8pt;
+            font-size: 7.7pt;
             font-weight: bold;
-            margin: 6px 0 8px 0;
+            margin: 4px 0 6px 0;
         }
 
         .underline-val {
@@ -741,16 +804,40 @@
                     <input type="checkbox" id="in-vb-vocal" onchange="manejarCambioVistoBueno(this)">
                     <span>Autorizo el documento para proceder a guardar</span>
                 </label>
-                <div id="vb-estado-texto" class="vb-status" style="color:#b45309;">Pendiente de autorización</div>
+
+                <div id="vb-pass-panel" class="vb-pass-panel" style="display:none;">
+                    <label for="in-vb-password" style="margin-bottom:6px;">Contraseña de autorización:</label>
+                    <div class="vb-pass-row">
+                        <div class="vb-pass-input-wrap">
+                            <input
+                                type="password"
+                                id="in-vb-password"
+                                autocomplete="off"
+                                placeholder="Escriba la contraseña"
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); validarPasswordVocal(); }"
+                            >
+                            <button
+                                type="button"
+                                class="btn-toggle-pass"
+                                id="btn-toggle-pass"
+                                onclick="alternarVistaPassword()"
+                                title="Mostrar u ocultar contraseña"
+                            >Ver</button>
+                        </div>
+                        <button type="button" class="btn-validar-pass" onclick="validarPasswordVocal()">Confirmar</button>
+                    </div>
+                </div>
+
+                <div id="vb-estado-texto" class="vb-status" style="color:#b45309;">Pendiente de autorización (solo Vista Previa habilitada)</div>
             </div>
         </div>
 
         <!-- BOTONES -->
         <div class="actions-bar">
-            <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">Vista Previa</button>
-            <button type="button" class="btn btn-print" onclick="imprimirDirecto()">Imprimir</button>
-            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">Guardar y Descargar PDF</button>
-            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
+            <button type="button" class="btn btn-preview" id="btn-vista-previa" onclick="generarVistaPrevia()">Vista Previa</button>
+            <button type="button" class="btn btn-print" id="btn-imprimir-directo" onclick="imprimirDirecto()" disabled>Imprimir</button>
+            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase" disabled>Guardar y Descargar PDF</button>
+            <button type="button" class="btn btn-clear" id="btn-limpiar" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
     </div>
@@ -760,7 +847,7 @@
         <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
             <span>Vista previa de las 5 hojas tamaño carta</span>
             <div>
-                <button class="btn btn-print" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()">Imprimir</button>
+                <button class="btn btn-print" id="btn-imprimir-preview" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()" disabled>Imprimir</button>
                 <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">Volver al Cuestionario</button>
             </div>
         </div>
@@ -812,7 +899,7 @@
                         <th style="width:28%;">Solución o situación actual</th>
                     </tr>
                 </thead>
-                <tbody id="out-p1-tbody"><tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p1-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
             </table>
             <div class="section-line">2.- ACTUALIZACIONES DEL SISTEMA EFECTUADAS DURANTE LA SEMANA</div>
             <div class="check-inline">
@@ -829,13 +916,24 @@
                         <th style="width:28%;">OBSERVACIONES</th>
                     </tr>
                 </thead>
-                <tbody id="out-p2-tbody"><tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
+                <tbody id="out-p2-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr></tbody>
             </table>
-            <div class="section-line" style="margin-bottom:2px;">3.- FALLAS EN EL FUNCIONAMIENTO DEL EQUIPO DE CÓMPUTO Y/O PERIFÉRICOS</div>
-            <div class="check-inline" style="margin-bottom:0;">
+            <div class="section-line">3.- FALLAS EN EL FUNCIONAMIENTO DEL EQUIPO DE CÓMPUTO Y/O PERIFÉRICOS</div>
+            <div class="check-inline">
                 <span>SI <span class="underline-val" id="out-p3-si"></span></span>
                 <span>NINGUNA <span class="underline-val" id="out-p3-no">X</span></span>
             </div>
+            <table class="word-table" style="margin-bottom:0;">
+                <thead>
+                    <tr>
+                        <th style="width:16%;">FECHA</th>
+                        <th style="width:24%;">EQUIPO</th>
+                        <th style="width:32%;">TIPO DE FALLA</th>
+                        <th style="width:28%;">INSTANCIA QUE RESOLVIÓ LA FALLA</th>
+                    </tr>
+                </thead>
+                <tbody id="out-p3-tbody"><tr><td style="height:20px;"></td><td></td><td></td><td></td></tr></tbody>
+            </table>
         </div>
 
         <!-- HOJA 2 -->
@@ -846,18 +944,7 @@
                     <td class="sgc-title-cell">INSTITUTO NACIONAL ELECTORAL<br>COAHUILA<br>SISTEMA DE GESTIÓN DE LA CALIDAD<br>MINUTA DE MESA DE TRABAJO SEMANAL EN MAC</td>
                 </tr>
             </table>
-            <table class="word-table" style="margin-top:8px; margin-bottom:18px;">
-                <thead>
-                    <tr>
-                        <th style="width:16%;">FECHA</th>
-                        <th style="width:24%;">EQUIPO</th>
-                        <th style="width:32%;">TIPO DE FALLA</th>
-                        <th style="width:28%;">INSTANCIA QUE RESOLVIÓ LA FALLA</th>
-                    </tr>
-                </thead>
-                <tbody id="out-p3-tbody"><tr><td style="height:26px;"></td><td></td><td></td><td></td></tr></tbody>
-            </table>
-            <div class="section-line">4.- PADRÓN Y SOGEC ACTUALIZADOS</div>
+            <div class="section-line" style="margin-top:12px;">4.- PADRÓN Y SOGEC ACTUALIZADOS</div>
             <table class="word-table" style="margin-bottom:20px;">
                 <thead>
                     <tr>
@@ -872,9 +959,9 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:16px;">CARTOGRAFÍA</div>
+            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:18px;">CARTOGRAFÍA</div>
             <div class="section-line">5.- CIF-05 GENERADAS</div>
-            <table class="word-table" style="margin-bottom:22px;">
+            <table class="word-table" style="margin-bottom:24px;">
                 <thead>
                     <tr>
                         <th style="width:20%;">FECHA DE CAPTURA</th>
@@ -886,11 +973,11 @@
                 <tbody id="out-p5-tbody"><tr><td style="height:28px;"></td><td></td><td></td><td></td></tr></tbody>
             </table>
             <div class="section-line">6.- SE ATENDIÓ ALGUN CIUDADANO EN SITUACIÓN DE CALLE</div>
-            <div class="check-inline" style="margin:12px 0 22px 0;">
+            <div class="check-inline" style="margin:12px 0 24px 0;">
                 <span>SI <span class="underline-val" id="out-p6-si"></span></span>
                 <span>NO <span class="underline-val" id="out-p6-no">X</span></span>
             </div>
-            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:14px;">DEPURACIÓN</div>
+            <div class="section-line" style="text-align:center; text-decoration:underline; margin-top:16px;">DEPURACIÓN</div>
             <div class="section-line" style="text-align:center; margin-bottom:10px;">INDICAR FOLIO Y FECHA DE SOLICITUD INDIVIDUAL / PROCESO EN EL QUE SE ENCUENTRA</div>
             <table class="word-table" style="margin-bottom:0;">
                 <thead>
@@ -1023,6 +1110,17 @@
         let minutaGuardadaEnFirebase = false;
         let limpiandoFormulario = false;
         let registroEditandoId = null;
+        let vbAutorizado = false;
+
+        function sincronizarBotonesAutorizacion() {
+            const btnImprimir = document.getElementById("btn-imprimir-directo");
+            const btnGuardar = document.getElementById("btn-guardar-firebase");
+            const btnImprimirPreview = document.getElementById("btn-imprimir-preview");
+
+            if (btnImprimir) btnImprimir.disabled = !vbAutorizado;
+            if (btnGuardar) btnGuardar.disabled = !vbAutorizado;
+            if (btnImprimirPreview) btnImprimirPreview.disabled = !vbAutorizado;
+        }
 
         function getMacActual() {
             const macSelect = document.getElementById('in-mac').value;
@@ -1035,35 +1133,79 @@
             return `${BORRADOR_PREFIX}${mac || "SIN_MAC"}`;
         }
 
-        function actualizarEstadoVisualVB(autorizado) {
+        function actualizarEstadoVisualVB() {
+            const chk = document.getElementById("in-vb-vocal");
+            const panel = document.getElementById("vb-pass-panel");
             const txt = document.getElementById("vb-estado-texto");
-            if (!txt) return;
-            if (autorizado) {
-                txt.style.color = "#065f46";
-                txt.textContent = "Autorizado por MSTRO. IVÁN CHAVEZ HIDALGO";
-            } else {
-                txt.style.color = "#b45309";
-                txt.textContent = "Pendiente de autorización";
+
+            if (chk) chk.checked = vbAutorizado;
+            if (panel) panel.style.display = chk && chk.checked && !vbAutorizado ? "block" : "none";
+
+            if (txt) {
+                if (vbAutorizado) {
+                    txt.style.color = "#065f46";
+                    txt.textContent = "Autorizado por MSTRO. IVÁN CHAVEZ HIDALGO";
+                } else if (chk && chk.checked) {
+                    txt.style.color = "#b45309";
+                    txt.textContent = "Ingrese la contraseña y presione Confirmar";
+                } else {
+                    txt.style.color = "#b45309";
+                    txt.textContent = "Pendiente de autorización (solo Vista Previa habilitada)";
+                }
             }
+            sincronizarBotonesAutorizacion();
+        }
+
+        function alternarVistaPassword() {
+            const inputPass = document.getElementById("in-vb-password");
+            const btnToggle = document.getElementById("btn-toggle-pass");
+            if (!inputPass || !btnToggle) return;
+            const esOculta = inputPass.type === "password";
+            inputPass.type = esOculta ? "text" : "password";
+            btnToggle.textContent = esOculta ? "Ocultar" : "Ver";
+        }
+
+        function resetearInputPassword() {
+            const inputPass = document.getElementById("in-vb-password");
+            const btnToggle = document.getElementById("btn-toggle-pass");
+            if (inputPass) {
+                inputPass.value = "";
+                inputPass.type = "password";
+            }
+            if (btnToggle) btnToggle.textContent = "Ver";
         }
 
         function manejarCambioVistoBueno(checkbox) {
             if (limpiandoFormulario) return;
             if (!checkbox.checked) {
-                actualizarEstadoVisualVB(false);
+                vbAutorizado = false;
+                resetearInputPassword();
+                actualizarEstadoVisualVB();
                 guardarBorradorLocal();
                 return;
             }
-            const clave = prompt("Ingrese la contraseña del Vocal para autorizar:");
+            vbAutorizado = false;
+            resetearInputPassword();
+            actualizarEstadoVisualVB();
+            document.getElementById("in-vb-password")?.focus();
+        }
+
+        function validarPasswordVocal() {
+            const inputPass = document.getElementById("in-vb-password");
+            const clave = inputPass ? inputPass.value : "";
             if (clave === CLAVE_VB_VOCAL) {
-                checkbox.checked = true;
-                actualizarEstadoVisualVB(true);
+                vbAutorizado = true;
+                resetearInputPassword();
+                actualizarEstadoVisualVB();
                 guardarBorradorLocal();
             } else {
-                checkbox.checked = false;
-                actualizarEstadoVisualVB(false);
+                vbAutorizado = false;
+                actualizarEstadoVisualVB();
                 alert("Contraseña incorrecta.");
-                guardarBorradorLocal();
+                if (inputPass) {
+                    inputPass.value = "";
+                    inputPass.focus();
+                }
             }
         }
 
@@ -1145,7 +1287,7 @@
                     supNombre: document.getElementById('in-sup-nombre').value,
                     comp1: document.getElementById('in-comp-1').value,
                     comp2: document.getElementById('in-comp-2').value,
-                    vbVocal: Boolean(document.getElementById('in-vb-vocal')?.checked),
+                    vbVocal: Boolean(vbAutorizado),
                     asistencia
                 };
 
@@ -1213,10 +1355,9 @@
                 document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
                 document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
 
-                const vbChk = document.getElementById('in-vb-vocal');
-                const vbActiva = Boolean(d.vbVocal);
-                if (vbChk) vbChk.checked = vbActiva;
-                actualizarEstadoVisualVB(vbActiva);
+                vbAutorizado = Boolean(d.vbVocal);
+                resetearInputPassword();
+                actualizarEstadoVisualVB();
 
                 const rmNombre = document.getElementById('in-responsable').value || RESPONSABLES_MAC[macVal] || "";
                 document.getElementById('asistencia-rows').innerHTML = "";
@@ -1279,8 +1420,9 @@
             document.getElementById('in-nombre-minuta').value = "";
             document.getElementById('in-asuntos-tratados').value = "";
             document.getElementById('in-sup-nombre').value = CARGOS_SUPERVISION.JEFA;
-            document.getElementById('in-vb-vocal').checked = false;
-            actualizarEstadoVisualVB(false);
+            vbAutorizado = false;
+            resetearInputPassword();
+            actualizarEstadoVisualVB();
             registroEditandoId = null;
             actualizarBadgeEdicion();
             addAsistenciaRow("", "RM");
@@ -1294,7 +1436,7 @@
             const formEl = document.getElementById('form-ui');
             const onChange = (ev) => {
                 if (limpiandoFormulario) return;
-                if (ev && ev.target && ev.target.id === "in-vb-vocal") return;
+                if (ev && ev.target && ["in-vb-vocal", "in-vb-password"].includes(ev.target.id)) return;
                 minutaGuardadaEnFirebase = false;
                 guardarBorradorLocal();
             };
@@ -1509,8 +1651,9 @@
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
                 document.getElementById('file-info').textContent = "";
-                document.getElementById('in-vb-vocal').checked = false;
-                actualizarEstadoVisualVB(false);
+                vbAutorizado = false;
+                resetearInputPassword();
+                actualizarEstadoVisualVB();
 
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
                 document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
@@ -1589,7 +1732,7 @@
                     </tr>`;
                 });
             }
-            if (p1Tbody.innerHTML === "") p1Tbody.innerHTML = `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td></tr>`;
+            if (p1Tbody.innerHTML === "") p1Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr>`;
 
             const p2Est = document.querySelector('input[name="p2_estado"]:checked').value;
             document.getElementById('out-p2-si').textContent = p2Est === "SI" ? "X" : "";
@@ -1607,7 +1750,7 @@
                     </tr>`;
                 });
             }
-            if (p2Tbody.innerHTML === "") p2Tbody.innerHTML = `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td></tr>`;
+            if (p2Tbody.innerHTML === "") p2Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td></tr>`;
 
             const p3Est = document.querySelector('input[name="p3_estado"]:checked').value;
             document.getElementById('out-p3-si').textContent = p3Est === "SI" ? "X" : "";
@@ -1624,7 +1767,7 @@
                     </tr>`;
                 });
             }
-            if (p3Tbody.innerHTML === "") p3Tbody.innerHTML = `<tr><td style="height:26px;"></td><td></td><td></td><td></td></tr>`;
+            if (p3Tbody.innerHTML === "") p3Tbody.innerHTML = `<tr><td style="height:20px;"></td><td></td><td></td><td></td></tr>`;
 
             document.getElementById('out-padron').textContent = document.getElementById('in-padron').value.toUpperCase();
             document.getElementById('out-sogec').textContent = document.getElementById('in-sogec').value.toUpperCase();
@@ -1705,6 +1848,7 @@
         }
 
         function generarVistaPrevia() {
+            sincronizarBotonesAutorizacion();
             mostrarEstado('#e0f2fe', '#075985', 'Preparando vista previa...');
             poblarPlantilla();
             document.getElementById('form-ui').style.display = 'none';
@@ -1718,6 +1862,10 @@
         }
 
         function imprimirDirecto() {
+            if (!vbAutorizado) {
+                mostrarEstado("#fee2e2", "#991b1b", "Se requiere la autorización del Vocal para imprimir.");
+                return;
+            }
             mostrarEstado('#e0f2fe', '#075985', 'Preparando impresión...');
             poblarPlantilla();
             window.print();
@@ -1863,7 +2011,7 @@
                 supervisor: document.getElementById('in-sup-nombre').value.toUpperCase(),
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
-                vbVocal: Boolean(document.getElementById('in-vb-vocal')?.checked),
+                vbVocal: Boolean(vbAutorizado),
                 vocalAutorizo: "MSTRO. IVÁN CHAVEZ HIDALGO",
                 asistencia,
                 actualizadoEn: new Date().toISOString()
@@ -1920,15 +2068,14 @@
         btnGuardar.addEventListener("click", async () => {
             guardarBorradorLocal();
 
-            const mac = getMacActual();
-            if (!mac) {
-                mostrarEstado("#fee2e2", "#991b1b", "Seleccione o escriba la clave del MAC.");
+            if (!vbAutorizado) {
+                mostrarEstado("#fee2e2", "#991b1b", "Se requiere la autorización del Vocal antes de guardar.");
                 return;
             }
 
-            const vbCheckbox = document.getElementById("in-vb-vocal");
-            if (!vbCheckbox || !vbCheckbox.checked) {
-                mostrarEstado("#fee2e2", "#991b1b", "Se requiere el visto bueno del Vocal antes de guardar.");
+            const mac = getMacActual();
+            if (!mac) {
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione o escriba la clave del MAC.");
                 return;
             }
 
@@ -1994,6 +2141,7 @@
                 console.error("Error al generar PDF:", errPdf);
                 btnGuardar.disabled = false;
                 btnGuardar.textContent = textoOriginal;
+                sincronizarBotonesAutorizacion();
                 mostrarEstado("#fee2e2", "#991b1b", "No se pudo generar el PDF.");
                 return;
             }
@@ -2037,8 +2185,8 @@
                     `El PDF <strong>${nombreLimpio}.pdf</strong> se descargó, pero no se pudo guardar el registro.`
                 );
             } finally {
-                btnGuardar.disabled = false;
                 btnGuardar.textContent = textoOriginal;
+                sincronizarBotonesAutorizacion();
             }
         });
     </script>
