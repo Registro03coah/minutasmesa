@@ -197,8 +197,6 @@
         .btn:hover:not(:disabled) { opacity: 0.92; }
         .btn-add { background: #2563eb; color: white; }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
-        .btn-delete-reg { background: #dc2626; color: white; padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
-        .btn-refresh { background: #1d4ed8; color: white; padding: 8px 14px; font-size: 0.85rem; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
@@ -228,42 +226,6 @@
             text-align: center;
             display: none;
             word-break: break-word;
-        }
-
-        .records-toolbar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-
-        .records-table-wrap {
-            overflow-x: auto;
-        }
-
-        .records-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        .records-table th,
-        .records-table td {
-            border: 1px solid #e5e7eb;
-            padding: 8px 10px;
-            text-align: left;
-        }
-
-        .records-table th {
-            background: #f3f4f6;
-            color: #1f2937;
-            font-weight: bold;
-        }
-
-        .records-table tr:nth-child(even) td {
-            background: #fafafa;
         }
 
         .text-upper { text-transform: uppercase; }
@@ -430,6 +392,18 @@
             padding-top: 4px;
         }
 
+        .firmas-050351-box {
+            text-align: center;
+            margin: 6px 0 10px 0;
+        }
+
+        .firmas-050351-img {
+            width: 100%;
+            max-height: 158mm;
+            object-fit: contain;
+            border: 0.75px solid #111;
+        }
+
         .footer-note {
             font-size: 7.5pt;
             font-weight: bold;
@@ -464,9 +438,9 @@
         <div class="form-header">
             <div>
                 <h1>📋 Minuta de Mesa de Trabajo Semanal - MAC</h1>
-                <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo Gratuito en Firestore + PDF Local</p>
+                <p>Sistema de Gestión de la Calidad • Coahuila • Respaldo en Firestore + PDF Local</p>
             </div>
-            <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Personal MAC</a>
+            <a href="buscador.html" class="nav-link-btn">🔍 Buscador y Registros MAC</a>
         </div>
 
         <!-- DATOS GENERALES -->
@@ -673,7 +647,7 @@
         <div class="card">
             <h2 class="card-title">📎 Anexar Reporte y Evidencias (PDF)</h2>
             <p style="font-size:0.85rem; color:#4b5563;">
-                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al PDF descargado.
+                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al PDF descargado respetando el tamaño de cada hoja.
             </p>
             <div class="file-box">
                 <input type="file" id="in-anexo-pdf" accept="application/pdf">
@@ -686,43 +660,9 @@
             <button type="button" class="btn btn-preview" onclick="generarVistaPrevia()">👁️ Vista Previa (5 Hojas)</button>
             <button type="button" class="btn btn-print" onclick="imprimirDirecto()">🖨️ Imprimir / Guardar PDF</button>
             <button type="button" class="btn btn-pdf" id="btn-guardar-firebase">💾 Descargar PDF y Guardar en Firestore</button>
-            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar para Siguiente Minuta</button>
+            <button type="button" class="btn btn-clear" onclick="limpiarParaSiguienteMinuta()">🧹 Limpiar Todo</button>
         </div>
         <div id="status-msg" class="status-msg"></div>
-
-        <!-- REGISTROS REALIZADOS EN FIRESTORE -->
-        <div class="card" style="margin-top:22px;">
-            <h2 class="card-title">🗂️ Registros Realizados en Firestore</h2>
-            <div class="records-toolbar">
-                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                    <select id="filtro-mac-registros" onchange="cargarRegistrosFirestore()" style="width:auto; min-width:170px;">
-                        <option value="">Todos los MAC</option>
-                        <option value="050351">MAC 050351</option>
-                        <option value="050353">MAC 050353</option>
-                        <option value="050354">MAC 050354</option>
-                    </select>
-                    <button type="button" class="btn btn-refresh" id="btn-refrescar-registros" onclick="cargarRegistrosFirestore()">🔄 Actualizar Lista</button>
-                </div>
-                <span id="contador-registros" style="font-size:0.85rem; color:#4b5563; font-weight:bold;"></span>
-            </div>
-            <div class="records-table-wrap">
-                <table class="records-table">
-                    <thead>
-                        <tr>
-                            <th>MAC</th>
-                            <th>No.</th>
-                            <th>Nombre / Minuta</th>
-                            <th>Fecha</th>
-                            <th>Responsable</th>
-                            <th style="text-align:center;">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-registros-firestore">
-                        <tr><td colspan="6" style="text-align:center; color:#6b7280;">Cargando registros...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 
     <!-- VISTA 2: 5 HOJAS SGC -->
@@ -951,7 +891,12 @@
                 </tr>
             </table>
             <div class="section-line" style="margin-top:14px; margin-bottom:10px;">CONTROL DE ASISTENCIA:</div>
-            <table class="word-table">
+
+            <div id="out-firmas-050351-wrap" class="firmas-050351-box" style="display:none;">
+                <img src="firmas_050351.png" alt="Control de Asistencia Firmado MAC 050351" class="firmas-050351-img" crossorigin="anonymous">
+            </div>
+
+            <table class="word-table" id="out-asistencia-table">
                 <thead>
                     <tr>
                         <th style="width:46%;">NOMBRE</th>
@@ -961,6 +906,7 @@
                 </thead>
                 <tbody id="out-asistencia-tbody"></tbody>
             </table>
+
             <div class="footer-note">
                 Anexar el Reporte “SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS” y la documentación evidencia de cada uno de los Procesos Sustantivos
             </div>
@@ -969,7 +915,8 @@
 
     <script>
         const BORRADOR_KEY = "minutas_mac_borrador_v1";
-        const ASUNTOS_DEFAULT = "MESA DE TRABAJO SEMANAL.\n-SE REALIZO EL ARQUEO.\n-SE NORMALIZO LA ENTREGA DE CREDENCIAL EN TIEMPO Y FORMA.\n-SE REALIZO LA VALIDACIÓN DE LAS CREDENCIALES DEVUELTAS A LA ENTREGA DE LA SEMANA.";
+        const EDITAR_KEY = "minutas_mac_editar_registro_v1";
+        const ASUNTOS_DEFAULT = "";
         const PLANTILLAS_MAC = {
             "050351": { responsable: "", firma_supervision: "", personal: [] },
             "050353": { responsable: "", firma_supervision: "", personal: [] },
@@ -991,6 +938,7 @@
         function tieneDatosRelevantes(d) {
             if (!d) return false;
             return Boolean(
+                d.mac ||
                 d.responsable ||
                 d.padron ||
                 d.sogec ||
@@ -1049,8 +997,81 @@
             }
         }
 
+        function cargarRegistroDesdeBuscador(d) {
+            limpiandoFormulario = true;
+            try {
+                const macVal = d.mac || "";
+                const selectMac = document.getElementById('in-mac');
+                if (["050351", "050353", "050354"].includes(macVal)) {
+                    selectMac.value = macVal;
+                    document.getElementById('box-mac-otro').style.display = "none";
+                    document.getElementById('in-mac-custom').value = "";
+                } else if (macVal) {
+                    selectMac.value = "OTRO";
+                    document.getElementById('box-mac-otro').style.display = "block";
+                    document.getElementById('in-mac-custom').value = macVal;
+                } else {
+                    selectMac.value = "";
+                    document.getElementById('box-mac-otro').style.display = "none";
+                    document.getElementById('in-mac-custom').value = "";
+                }
+
+                document.getElementById('in-fecha').value = d.fecha || "";
+                document.getElementById('in-num-minuta').value = d.numMinuta || "";
+                document.getElementById('in-nombre-minuta').value = d.nombreMinuta || "";
+                document.getElementById('in-hora-inicio').value = d.horaInicio || "";
+                document.getElementById('in-hora-fin').value = d.horaFin || "";
+                document.getElementById('in-responsable').value = d.responsable || "";
+                document.getElementById('in-asuntos-tratados').value = d.asuntosTratados || "";
+                document.getElementById('in-padron').value = d.padron || "";
+                document.getElementById('in-sogec').value = d.sogec || "";
+
+                const p6El = document.querySelector(`input[name="p6_calle"][value="${d.p6Calle || "NO"}"]`);
+                if (p6El) p6El.checked = true;
+
+                const supEst = d.supEstado || "NO";
+                const supEl = document.querySelector(`input[name="sup_estado"][value="${supEst}"]`);
+                if (supEl) {
+                    supEl.checked = true;
+                    toggleSection('sup-box', supEst === "SI");
+                }
+                const areaEl = document.querySelector(`input[name="sup_area"][value="${d.supArea || "JEFA"}"]`);
+                if (areaEl) areaEl.checked = true;
+
+                document.getElementById('in-sup-incidencias').value = d.supIncidencias || "";
+                document.getElementById('in-sup-seguimiento').value = d.supSeg || "";
+                document.getElementById('in-sup-nombre').value = d.supervisor || d.supNombre || "";
+                document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
+                document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
+
+                document.getElementById('asistencia-rows').innerHTML = "";
+                if (Array.isArray(d.asistencia) && d.asistencia.length > 0) {
+                    d.asistencia.forEach(p => addAsistenciaRow(p.nombre, p.puesto));
+                } else {
+                    addAsistenciaRow("", "RM");
+                }
+            } finally {
+                limpiandoFormulario = false;
+            }
+        }
+
         function restaurarBorradorLocal() {
             try {
+                const rawEdit = localStorage.getItem(EDITAR_KEY);
+                if (rawEdit) {
+                    localStorage.removeItem(EDITAR_KEY);
+                    const parsedEdit = JSON.parse(rawEdit);
+                    if (parsedEdit && parsedEdit.registro) {
+                        cargarRegistroDesdeBuscador(parsedEdit.registro);
+                        if (parsedEdit.modo === "VER") {
+                            generarVistaPrevia();
+                        } else {
+                            mostrarEstado("#e0f2fe", "#075985", `✏️ Registro <strong>${parsedEdit.registro.nombreGuardado || parsedEdit.registro.nombreMinuta || ""}</strong> cargado para editar.`);
+                        }
+                        return true;
+                    }
+                }
+
                 const raw = localStorage.getItem(BORRADOR_KEY);
                 if (!raw) return false;
                 const d = JSON.parse(raw);
@@ -1064,42 +1085,7 @@
                     return false;
                 }
 
-                limpiandoFormulario = true;
-                if (d.mac) document.getElementById('in-mac').value = d.mac;
-                if (d.mac === "OTRO") document.getElementById('box-mac-otro').style.display = "block";
-                document.getElementById('in-mac-custom').value = d.macCustom || "";
-                if (d.fecha) document.getElementById('in-fecha').value = d.fecha;
-                document.getElementById('in-num-minuta').value = d.numMinuta || "";
-                document.getElementById('in-nombre-minuta').value = d.nombreMinuta || "";
-                document.getElementById('in-hora-inicio').value = d.horaInicio || "";
-                document.getElementById('in-hora-fin').value = d.horaFin || "";
-                document.getElementById('in-responsable').value = d.responsable || "";
-                document.getElementById('in-asuntos-tratados').value = d.asuntosTratados || "";
-                document.getElementById('in-padron').value = d.padron || "";
-                document.getElementById('in-sogec').value = d.sogec || "";
-
-                const p6El = document.querySelector(`input[name="p6_calle"][value="${d.p6Calle || "NO"}"]`);
-                if (p6El) p6El.checked = true;
-
-                const supEl = document.querySelector(`input[name="sup_estado"][value="${d.supEstado || "NO"}"]`);
-                if (supEl) {
-                    supEl.checked = true;
-                    toggleSection('sup-box', (d.supEstado || "NO") === "SI");
-                }
-                const areaEl = document.querySelector(`input[name="sup_area"][value="${d.supArea || "JEFA"}"]`);
-                if (areaEl) areaEl.checked = true;
-
-                document.getElementById('in-sup-incidencias').value = d.supInc || "";
-                document.getElementById('in-sup-seguimiento').value = d.supSeg || "";
-                document.getElementById('in-sup-nombre').value = d.supNombre || "";
-                document.getElementById('in-comp-1').value = d.comp1 || "";
-                document.getElementById('in-comp-2').value = d.comp2 || "";
-
-                if (Array.isArray(d.asistencia) && d.asistencia.length > 0) {
-                    document.getElementById('asistencia-rows').innerHTML = "";
-                    d.asistencia.forEach(p => addAsistenciaRow(p.nombre, p.puesto));
-                }
-                limpiandoFormulario = false;
+                cargarRegistroDesdeBuscador(d);
                 return true;
             } catch (e) {
                 limpiandoFormulario = false;
@@ -1110,18 +1096,16 @@
 
         window.onload = function() {
             limpiandoFormulario = true;
-            const hoy = new Date().toISOString().split('T')[0];
-            document.getElementById('in-fecha').value = hoy;
+            document.getElementById('in-mac').value = "";
+            document.getElementById('in-fecha').value = "";
+            document.getElementById('in-num-minuta').value = "";
+            document.getElementById('in-nombre-minuta').value = "";
             document.getElementById('in-asuntos-tratados').value = ASUNTOS_DEFAULT;
-            actualizarSemana();
             addAsistenciaRow("", "RM");
             limpiandoFormulario = false;
 
             restaurarBorradorLocal();
             registrarCambiosFormulario();
-            if (window.cargarRegistrosFirestore) {
-                window.cargarRegistrosFirestore();
-            }
         };
 
         function registrarCambiosFormulario() {
@@ -1167,7 +1151,10 @@
                 return;
             }
             boxOtro.style.display = "none";
-            if (!mac) return;
+            if (!mac) {
+                aplicarDatosMAC("", { responsable: "", firma_supervision: "", personal: [] });
+                return;
+            }
 
             if (window.leerCatalogoMACFirebase) {
                 const remoto = await window.leerCatalogoMACFirebase(mac);
@@ -1293,25 +1280,38 @@
         }
 
         function limpiarParaSiguienteMinuta() {
-            if (!minutaGuardadaEnFirebase) {
+            if (!minutaGuardadaEnFirebase && tieneDatosRelevantes({
+                mac: document.getElementById('in-mac').value,
+                responsable: document.getElementById('in-responsable').value,
+                asuntosTratados: document.getElementById('in-asuntos-tratados').value,
+                padron: document.getElementById('in-padron').value,
+                sogec: document.getElementById('in-sogec').value,
+                comp1: document.getElementById('in-comp-1').value,
+                comp2: document.getElementById('in-comp-2').value
+            })) {
                 const confirmar = confirm(
-                    "⚠️ Esta minuta aún no se ha guardado en Firestore.\n\n¿Desea limpiar todos los campos de todos modos sin haberla respaldado?"
+                    "⚠️ Esta minuta aún no se ha guardado en Firestore.\n\n¿Desea limpiar todos los campos de todos modos?"
                 );
                 if (!confirmar) return;
             }
 
             limpiandoFormulario = true;
             try {
-                const numActual = parseInt(document.getElementById('in-num-minuta').value, 10);
-                const siguienteNum = !isNaN(numActual) ? numActual + 1 : "";
-
+                document.getElementById('in-mac').value = "";
+                document.getElementById('box-mac-otro').style.display = "none";
+                document.getElementById('in-mac-custom').value = "";
+                document.getElementById('in-fecha').value = "";
+                document.getElementById('in-num-minuta').value = "";
+                document.getElementById('in-nombre-minuta').value = "";
                 document.getElementById('in-hora-inicio').value = "";
                 document.getElementById('in-hora-fin').value = "";
+                document.getElementById('in-responsable').value = "";
                 document.getElementById('in-asuntos-tratados').value = "";
                 document.getElementById('in-padron').value = "";
                 document.getElementById('in-sogec').value = "";
                 document.getElementById('in-sup-incidencias').value = "";
                 document.getElementById('in-sup-seguimiento').value = "";
+                document.getElementById('in-sup-nombre').value = "";
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
@@ -1333,12 +1333,11 @@
                     document.getElementById(id).innerHTML = '';
                 });
 
-                const hoy = new Date().toISOString().split('T')[0];
-                document.getElementById('in-fecha').value = hoy;
-                document.getElementById('in-num-minuta').value = siguienteNum;
-                actualizarSemana();
+                document.getElementById('asistencia-rows').innerHTML = '';
+                addAsistenciaRow("", "RM");
 
                 localStorage.removeItem(BORRADOR_KEY);
+                localStorage.removeItem(EDITAR_KEY);
                 minutaGuardadaEnFirebase = false;
             } finally {
                 setTimeout(() => {
@@ -1347,7 +1346,7 @@
                 }, 0);
             }
 
-            mostrarEstado('#e0f2fe', '#075985', '🧹 Formulario limpiado y listo para la siguiente minuta.');
+            mostrarEstado('#e0f2fe', '#075985', '🧹 Todos los campos se han limpiado por completo.');
         }
 
         document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
@@ -1359,6 +1358,7 @@
         function formatearFechaMX(fechaISO) {
             if (!fechaISO) return "";
             const parts = fechaISO.split('-');
+            if (parts.length !== 3) return fechaISO;
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
 
@@ -1498,19 +1498,30 @@
             document.getElementById('out-comp-1').textContent = document.getElementById('in-comp-1').value.toUpperCase();
             document.getElementById('out-comp-2').textContent = document.getElementById('in-comp-2').value.toUpperCase();
 
+            // Hoja 5: Si es MAC 050351, mostrar imagen firmada y ocultar tabla
+            const wrap050351 = document.getElementById('out-firmas-050351-wrap');
+            const tablaAsis = document.getElementById('out-asistencia-table');
             const asisTbody = document.getElementById('out-asistencia-tbody');
             asisTbody.innerHTML = "";
-            document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
-                const nom = r.querySelector('.asis-nombre').value.toUpperCase();
-                const pue = r.querySelector('.asis-puesto').value.toUpperCase();
-                if (nom.trim() !== "") {
-                    asisTbody.innerHTML += `<tr>
-                        <td style="font-weight:bold; padding:9px 6px;">${nom}</td>
-                        <td style="text-align:center; font-weight:bold; padding:9px 6px;">${pue}</td>
-                        <td style="height:28px; padding:9px 6px;"></td>
-                    </tr>`;
-                }
-            });
+
+            if (macFinal === "050351") {
+                wrap050351.style.display = "block";
+                tablaAsis.style.display = "none";
+            } else {
+                wrap050351.style.display = "none";
+                tablaAsis.style.display = "table";
+                document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
+                    const nom = r.querySelector('.asis-nombre').value.toUpperCase();
+                    const pue = r.querySelector('.asis-puesto').value.toUpperCase();
+                    if (nom.trim() !== "") {
+                        asisTbody.innerHTML += `<tr>
+                            <td style="font-weight:bold; padding:9px 6px;">${nom}</td>
+                            <td style="text-align:center; font-weight:bold; padding:9px 6px;">${pue}</td>
+                            <td style="height:28px; padding:9px 6px;"></td>
+                        </tr>`;
+                    }
+                });
+            }
         }
 
         function generarVistaPrevia() {
@@ -1539,7 +1550,7 @@
                         const timer = setTimeout(() => {
                             img.style.display = "none";
                             resolve();
-                        }, 1500);
+                        }, 2000);
                         img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
                         img.addEventListener("error", () => {
                             clearTimeout(timer);
@@ -1587,9 +1598,9 @@
 
                     const opt = {
                         margin: 0,
-                        image: { type: 'jpeg', quality: 0.9 },
+                        image: { type: 'jpeg', quality: 0.98 },
                         html2canvas: {
-                            scale: 1,
+                            scale: 2.5,
                             useCORS: true,
                             logging: false,
                             backgroundColor: '#ffffff',
@@ -1616,6 +1627,7 @@
                     pageEl.style.breakAfter = prevBreakCss;
                 }
 
+                // Unir PDF anexado conservando el tamaño real de cada página (carta, oficio, etc.)
                 const fileInput = document.getElementById('in-anexo-pdf');
                 if (fileInput.files.length > 0) {
                     const anexoBytes = await fileInput.files[0].arrayBuffer();
@@ -1671,20 +1683,12 @@
                 creadoEn: new Date().toISOString()
             };
         }
-
-        function escapeHTML(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
     </script>
 
     <!-- INTEGRACIÓN FIREBASE (SOLO FIRESTORE GRATUITO + DESCARGA LOCAL DE PDF) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, addDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -1705,81 +1709,6 @@
             } catch (e) {
                 console.warn("No se pudo leer catálogo MAC de Firebase:", e);
                 return null;
-            }
-        };
-
-        window.cargarRegistrosFirestore = async function() {
-            const tbody = document.getElementById("tbody-registros-firestore");
-            const contador = document.getElementById("contador-registros");
-            const filtroMac = document.getElementById("filtro-mac-registros")?.value || "";
-            if (!tbody) return;
-
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Cargando registros...</td></tr>`;
-
-            try {
-                const snap = await getDocs(collection(db, "minutas"));
-                const items = [];
-                snap.forEach(docSnap => {
-                    const data = docSnap.data() || {};
-                    if (!filtroMac || data.mac === filtroMac) {
-                        items.push({ id: docSnap.id, ...data });
-                    }
-                });
-
-                items.sort((a, b) => {
-                    const fA = a.creadoEn || a.fecha || "";
-                    const fB = b.creadoEn || b.fecha || "";
-                    return fB.localeCompare(fA);
-                });
-
-                if (contador) {
-                    contador.textContent = `${items.length} registro(s) encontrado(s)`;
-                }
-
-                if (items.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">No hay minutas registradas con ese criterio.</td></tr>`;
-                    return;
-                }
-
-                tbody.innerHTML = items.map(item => {
-                    const titulo = escapeHTML(item.nombreGuardado || item.nombreMinuta || "SIN NOMBRE");
-                    const macTxt = escapeHTML(item.mac || "-");
-                    const numTxt = escapeHTML(item.numMinuta || "-");
-                    const fecTxt = escapeHTML(item.fecha ? formatearFechaMX(item.fecha) : "-");
-                    const respTxt = escapeHTML(item.responsable || "-");
-                    return `
-                        <tr>
-                            <td><strong>${macTxt}</strong></td>
-                            <td style="text-align:center;">${numTxt}</td>
-                            <td>${titulo}</td>
-                            <td>${fecTxt}</td>
-                            <td>${respTxt}</td>
-                            <td style="text-align:center;">
-                                <button type="button" class="btn-delete-reg" onclick="eliminarRegistroFirestore('${item.id}', '${titulo.replace(/'/g, "\\'")}', '${macTxt}')">🗑️ Eliminar</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-            } catch (err) {
-                console.error("Error al listar minutas:", err);
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error al cargar registros: ${escapeHTML(err?.message || err)}</td></tr>`;
-            }
-        };
-
-        window.eliminarRegistroFirestore = async function(idDoc, nombreReg, macReg) {
-            if (!idDoc) return;
-            const confirmar = confirm(
-                `🗑️ ¿Desea eliminar permanentemente este registro de Firestore?\n\n• MAC: ${macReg}\n• Minuta: ${nombreReg}\n\nEsta acción no se puede deshacer.`
-            );
-            if (!confirmar) return;
-
-            try {
-                await deleteDoc(doc(db, "minutas", idDoc));
-                mostrarEstado("#d1fae5", "#065f46", `🗑️ Registro <strong>${escapeHTML(nombreReg)}</strong> eliminado de Firestore.`);
-                await window.cargarRegistrosFirestore();
-            } catch (err) {
-                console.error("Error al eliminar minuta:", err);
-                mostrarEstado("#fee2e2", "#991b1b", `❌ No se pudo eliminar el registro: ${escapeHTML(err?.code || err?.message || err)}`);
             }
         };
 
@@ -1811,7 +1740,7 @@
             const textoOriginal = btnGuardar.textContent;
             btnGuardar.textContent = "⏳ Generando PDF...";
 
-            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 1/2: Generando y descargando PDF de las 5 hojas...");
+            mostrarEstado("#fef3c7", "#92400e", "⏳ Paso 1/2: Generando y descargando PDF en alta calidad...");
 
             try {
                 const pdfBytes = await construirPDFBytes();
@@ -1846,11 +1775,10 @@
 
                 minutaGuardadaEnFirebase = true;
                 localStorage.removeItem(BORRADOR_KEY);
-                await window.cargarRegistrosFirestore();
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
-                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta registrada en Firestore para <strong>MAC ${mac}</strong> (plan gratuito Spark). Ya puede usar <strong>Limpiar para Siguiente Minuta</strong>.`
+                    `✅ PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta registrada en Firestore para <strong>MAC ${mac}</strong>.`
                 );
             } catch (errFb) {
                 console.error("Error Firestore:", errFb);
