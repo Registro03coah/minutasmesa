@@ -200,6 +200,7 @@
         .btn-add { background: #2563eb; color: white; }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
+        .btn-doc-preview { background: #2563eb; color: white; font-size: 0.85rem; padding: 8px 14px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-clear {
@@ -232,6 +233,15 @@
             border-left: 5px solid var(--ine-pink);
             border-radius: 8px;
             padding: 16px;
+        }
+
+        .vb-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
         }
 
         .vb-check-label {
@@ -818,9 +828,15 @@
         <div class="card no-export">
             <h2 class="card-title">Visto Bueno del Vocal del Registro</h2>
             <div class="vb-box">
-                <div style="font-size:0.88rem; color:#374151; margin-bottom:10px;">
-                    <strong>Vocal Distrital:</strong> MSTRO. IVÁN CHAVEZ HIDALGO
+                <div class="vb-top-row">
+                    <div style="font-size:0.88rem; color:#374151;">
+                        <strong>Vocal Distrital:</strong> MSTRO. IVÁN CHAVEZ HIDALGO
+                    </div>
+                    <button type="button" class="btn btn-doc-preview" onclick="generarVistaPrevia()">
+                        Vista Previa del Documento
+                    </button>
                 </div>
+
                 <label class="vb-check-label">
                     <input type="checkbox" id="in-vb-vocal" onclick="manejarClickVistoBueno(event)">
                     <span>Autorizo el documento para proceder a guardar</span>
@@ -1134,7 +1150,6 @@
             "050354": "firmas_050354.png"
         };
 
-        // Firmas individuales en GitHub con el nombre.png de cada uno
         const FIRMAS_POR_NOMBRE = {
             "DIANA AGUILAR TORRES": "diana.png",
             "NOE APOLINAR LINARES GONZALEZ": "noe.png",
@@ -1155,14 +1170,11 @@
             const norm = normalizarNombreFirma(nombre);
             if (!norm) return "";
             for (const [clave, archivo] of Object.entries(FIRMAS_POR_NOMBRE)) {
-                if (norm === clave || norm.includes(clave.split(" ")[0]) && norm.includes(clave.split(" ")[1])) {
+                const partes = clave.split(" ");
+                if (norm === clave || (partes.length >= 2 && norm.includes(partes[0]) && norm.includes(partes[1]))) {
                     return archivo;
                 }
             }
-            if (norm.includes("DIANA") && norm.includes("AGUILAR")) return "diana.png";
-            if (norm.includes("NOE") && norm.includes("LINARES")) return "noe.png";
-            if (norm.includes("RICARDO") && norm.includes("SOLAR")) return "solar.png";
-            if (norm.includes("ARNOLDO") && norm.includes("MONTENEGRO")) return "arnoldo.png";
             return "";
         }
 
@@ -1942,7 +1954,6 @@
             document.getElementById('out-comp-1').textContent = document.getElementById('in-comp-1').value.toUpperCase();
             document.getElementById('out-comp-2').textContent = document.getElementById('in-comp-2').value.toUpperCase();
 
-            // Hoja 5: Solo imagen de firmas sin marco y sin nombres
             const wrapFirmas = document.getElementById('out-firmas-mac-wrap');
             const imgFirmas = document.getElementById('out-firmas-mac-img');
             const rutaFirmaMac = IMAGENES_FIRMAS_MAC[macFinal];
