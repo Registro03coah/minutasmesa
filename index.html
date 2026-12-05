@@ -162,6 +162,39 @@
             transform: scale(1.15);
         }
 
+        .avance-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 10px;
+        }
+
+        .estatus-pill {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .estatus-progreso {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+
+        .estatus-terminada {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
         .dynamic-section {
             margin-top: 14px;
             padding: 14px;
@@ -198,6 +231,8 @@
 
         .btn:hover:not(:disabled) { opacity: 0.92; }
         .btn-add { background: #2563eb; color: white; }
+        .btn-avance { background: #0f766e; color: white; }
+        .btn-terminar { background: #1d4ed8; color: white; }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-doc-preview { background: #2563eb; color: white; font-size: 0.85rem; padding: 8px 14px; }
@@ -658,6 +693,18 @@
             <div class="field-group">
                 <label>Responsable de Módulo:</label>
                 <input type="text" id="in-responsable" class="text-upper" placeholder="Nombre del Responsable de Módulo">
+            </div>
+
+            <div class="avance-bar">
+                <div>
+                    <span style="font-size:0.85rem; font-weight:bold; color:#374151;">Estado de captura del MAC:</span>
+                    <span id="badge-estatus-minuta" class="estatus-pill estatus-progreso">EN PROGRESO</span>
+                    <div id="info-avance-guardado" style="font-size:0.78rem; color:#6b7280; margin-top:4px;"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-avance" id="btn-guardar-avance" onclick="guardarAvanceMac()">Guardar Avance</button>
+                    <button type="button" class="btn btn-terminar" id="btn-marcar-terminada" onclick="marcarMinutaTerminada()">Marcar como Terminada</button>
+                </div>
             </div>
         </div>
 
@@ -1204,6 +1251,8 @@
         let registroEditandoId = null;
         let vbAutorizado = false;
         let vbSolicitandoClave = false;
+        let estatusMinutaActual = "EN PROGRESO";
+        let ultimaActualizacionAvance = "";
 
         function sincronizarBotonesAutorizacion() {
             const btnImprimir = document.getElementById("btn-imprimir-directo");
@@ -1213,6 +1262,83 @@
             if (btnImprimir) btnImprimir.disabled = !vbAutorizado;
             if (btnGuardar) btnGuardar.disabled = !vbAutorizado;
             if (btnImprimirPreview) btnImprimirPreview.disabled = !vbAutorizado;
+        }
+
+        function actualizarEstatusVisual(estatus, fechaIso = "") {
+            estatusMinutaActual = estatus === "TERMINADA" ? "TERMINADA" : "EN PROGRESO";
+            if (fechaIso) ultimaActualizacionAvance = fechaIso;
+
+            const badge = document.getElementById("badge-estatus-minuta");
+            const info = document.getElementById("info-avance-guardado");
+            const btnTerminar = document.getElementById("btn-marcar-terminada");
+
+            if (badge) {
+                if (estatusMinutaActual === "TERMINADA") {
+                    badge.className = "estatus-pill estatus-terminada";
+                    badge.textContent = "TERMINADA";
+                } else {
+                    badge.className = "estatus-pill estatus-progreso";
+                    badge.textContent = "EN PROGRESO";
+                }
+            }
+
+            if (btnTerminar) {
+                btnTerminar.textContent = estatusMinutaActual === "TERMINADA"
+                    ? "Reabrir Avance (En Progreso)"
+                    : "Marcar como Terminada";
+            }
+
+            if (info) {
+                if (ultimaActualizacionAvance) {
+                    const f = new Date(ultimaActualizacionAvance);
+                    const horaTxt = isNaN(f.getTime()) ? "" : f.toLocaleString("es-MX");
+                    info.textContent = horaTxt ? `Último avance guardado: ${horaTxt}` : "";
+                } else {
+                    info.textContent = "Cada MAC guarda su propio avance sin afectar a los demás módulos.";
+                }
+            }
+        }
+
+        function guardarAvanceMac() {
+            const mac = getMacActual();
+            if (!mac) {
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para guardar su avance.");
+                return;
+            }
+            ultimaActualizacionAvance = new Date().toISOString();
+            actualizarEstatusVisual(estatusMinutaActual, ultimaActualizacionAvance);
+            guardarBorradorLocal();
+            mostrarEstado(
+                "#d1fae5",
+                "#065f46",
+                `Avance guardado para <strong>MAC ${mac}</strong> (Estado: <strong>${estatusMinutaActual}</strong>).`
+            );
+        }
+
+        function marcarMinutaTerminada() {
+            const mac = getMacActual();
+            if (!mac) {
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para cambiar el estado de la minuta.");
+                return;
+            }
+            const nuevoEstatus = estatusMinutaActual === "TERMINADA" ? "EN PROGRESO" : "TERMINADA";
+            ultimaActualizacionAvance = new Date().toISOString();
+            actualizarEstatusVisual(nuevoEstatus, ultimaActualizacionAvance);
+            guardarBorradorLocal();
+
+            if (nuevoEstatus === "TERMINADA") {
+                mostrarEstado(
+                    "#dbeafe",
+                    "#1e40af",
+                    `Minuta del <strong>MAC ${mac}</strong> marcada como <strong>TERMINADA</strong>. Ya puede revisarse en Vista Previa y autorizarse.`
+                );
+            } else {
+                mostrarEstado(
+                    "#fef3c7",
+                    "#92400e",
+                    `Minuta del <strong>MAC ${mac}</strong> reabierta en <strong>EN PROGRESO</strong> para seguir capturando avances.`
+                );
+            }
         }
 
         function getMacActual() {
@@ -1361,6 +1487,7 @@
                 d.comp1 ||
                 d.comp2 ||
                 d.vbVocal ||
+                d.estatus === "TERMINADA" ||
                 (typeof d.asuntosTratados === "string" && d.asuntosTratados.trim() !== "")
             );
         }
@@ -1400,6 +1527,8 @@
                     comp1: document.getElementById('in-comp-1').value,
                     comp2: document.getElementById('in-comp-2').value,
                     vbVocal: Boolean(vbAutorizado),
+                    estatus: estatusMinutaActual,
+                    actualizadoEn: ultimaActualizacionAvance || new Date().toISOString(),
                     asistencia
                 };
 
@@ -1443,7 +1572,7 @@
                 document.getElementById('in-nombre-minuta').value = d.nombreMinuta || "";
                 document.getElementById('in-hora-inicio').value = d.horaInicio || "";
                 document.getElementById('in-hora-fin').value = d.horaFin || "";
-                document.getElementById('in-responsable').value = d.responsable || RESPONSABLES_MAC[macVal] || "";
+                document.getElementById('in-responsable').value = RESPONSABLES_MAC[macVal] || d.responsable || "";
                 document.getElementById('in-asuntos-tratados').value = d.asuntosTratados || "";
                 document.getElementById('in-padron').value = d.padron || "";
                 document.getElementById('in-sogec').value = d.sogec || "";
@@ -1472,7 +1601,9 @@
                 resetearInputPassword();
                 actualizarEstadoVisualVB(false);
 
-                const rmNombre = document.getElementById('in-responsable').value || RESPONSABLES_MAC[macVal] || "";
+                actualizarEstatusVisual(d.estatus || "EN PROGRESO", d.actualizadoEn || "");
+
+                const rmNombre = RESPONSABLES_MAC[macVal] || d.responsable || "";
                 document.getElementById('asistencia-rows').innerHTML = "";
                 if (rmNombre) {
                     addAsistenciaRow(rmNombre, "RM");
@@ -1516,10 +1647,9 @@
                 }
 
                 const macActivo = localStorage.getItem(BORRADOR_ACTIVO_KEY);
-                if (macActivo && cargarBorradorDeMac(macActivo)) {
+                if (macActivo && macActivo !== "SIN_MAC" && cargarBorradorDeMac(macActivo)) {
                     return;
                 }
-                cargarBorradorDeMac("");
             } catch (e) {
                 console.warn("Error al restaurar datos:", e);
             }
@@ -1535,6 +1665,9 @@
             document.getElementById('in-sup-nombre').value = CARGOS_SUPERVISION.JEFA;
             vbAutorizado = false;
             vbSolicitandoClave = false;
+            estatusMinutaActual = "EN PROGRESO";
+            ultimaActualizacionAvance = "";
+            actualizarEstatusVisual("EN PROGRESO", "");
             resetearInputPassword();
             actualizarEstadoVisualVB(false);
             registroEditandoId = null;
@@ -1568,7 +1701,7 @@
         }
 
         function aplicarDatosMAC(mac, data) {
-            const rm = data?.responsable || RESPONSABLES_MAC[mac] || "";
+            const rm = RESPONSABLES_MAC[mac] || data?.responsable || "";
             const area = document.querySelector('input[name="sup_area"]:checked')?.value || "JEFA";
             document.getElementById('in-responsable').value = rm;
             document.getElementById('in-sup-nombre').value = data?.firma_supervision || CARGOS_SUPERVISION[area] || "";
@@ -1581,9 +1714,7 @@
 
         function onMacCustomInput() {
             const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
-            if (customMac) {
-                cargarBorradorDeMac(customMac);
-            }
+            if (customMac && cargarBorradorDeMac(customMac)) return;
             guardarBorradorLocal();
         }
 
@@ -1594,30 +1725,62 @@
             if (mac === "OTRO") {
                 boxOtro.style.display = "block";
                 const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
-                if (customMac && cargarBorradorDeMac(customMac)) return;
                 aplicarDatosMAC("OTRO", { responsable: "" });
+                actualizarEstatusVisual("EN PROGRESO", "");
+                if (customMac) cargarBorradorDeMac(customMac);
                 return;
             }
             boxOtro.style.display = "none";
 
-            if (cargarBorradorDeMac(mac)) {
-                localStorage.setItem(BORRADOR_ACTIVO_KEY, mac || "SIN_MAC");
-                return;
-            }
-
             if (!mac) {
                 aplicarDatosMAC("", { responsable: "" });
+                actualizarEstatusVisual("EN PROGRESO", "");
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, "SIN_MAC");
                 return;
             }
 
+            let datosMac = { responsable: RESPONSABLES_MAC[mac] || "" };
             if (window.leerCatalogoMACFirebase) {
                 const remoto = await window.leerCatalogoMACFirebase(mac);
                 if (remoto && remoto.responsable) {
-                    aplicarDatosMAC(mac, remoto);
-                    return;
+                    datosMac = remoto;
                 }
             }
-            aplicarDatosMAC(mac, { responsable: RESPONSABLES_MAC[mac] || "" });
+
+            const tieneBorrador = cargarBorradorDeMac(mac);
+            if (!tieneBorrador) {
+                limpiandoFormulario = true;
+                document.getElementById('in-fecha').value = "";
+                document.getElementById('in-num-minuta').value = "";
+                document.getElementById('in-nombre-minuta').value = "";
+                document.getElementById('in-hora-inicio').value = "";
+                document.getElementById('in-hora-fin').value = "";
+                document.getElementById('in-asuntos-tratados').value = "";
+                document.getElementById('in-padron').value = "";
+                document.getElementById('in-sogec').value = "";
+                document.getElementById('in-sup-incidencias').value = "";
+                document.getElementById('in-sup-seguimiento').value = "";
+                document.getElementById('in-comp-1').value = "";
+                document.getElementById('in-comp-2').value = "";
+                vbAutorizado = false;
+                vbSolicitandoClave = false;
+                resetearInputPassword();
+                actualizarEstadoVisualVB(false);
+                actualizarEstatusVisual("EN PROGRESO", "");
+                limpiandoFormulario = false;
+            }
+
+            // Fuerza siempre el responsable oficial del MAC al cambiar o regresar
+            const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
+            if (responsableOficial) {
+                document.getElementById('in-responsable').value = responsableOficial;
+                const contAsistencia = document.getElementById('asistencia-rows');
+                contAsistencia.innerHTML = "";
+                addAsistenciaRow(responsableOficial, "RM");
+                guardarBorradorLocal();
+            }
+
+            localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
         }
 
         function toggleSection(id, show) {
@@ -1767,6 +1930,9 @@
                 document.getElementById('file-info').textContent = "";
                 vbAutorizado = false;
                 vbSolicitandoClave = false;
+                estatusMinutaActual = "EN PROGRESO";
+                ultimaActualizacionAvance = "";
+                actualizarEstatusVisual("EN PROGRESO", "");
                 resetearInputPassword();
                 actualizarEstadoVisualVB(false);
 
@@ -2132,6 +2298,7 @@
                 supervisor: document.getElementById('in-sup-nombre').value.toUpperCase(),
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
+                estatus: estatusMinutaActual,
                 vbVocal: Boolean(vbAutorizado),
                 vocalAutorizo: "MSTRO. IVÁN CHAVEZ HIDALGO",
                 asistencia,
