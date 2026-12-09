@@ -277,6 +277,13 @@
         .btn-avance { background: #0f766e; color: white; }
         .btn-terminar { background: #1d4ed8; color: white; }
         .btn-refresh-mac { background: #4b5563; color: white; padding: 6px 10px; font-size: 0.78rem; }
+        .btn-respaldo-nube {
+            background: #7c3aed;
+            color: white;
+            padding: 8px 13px;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-doc-preview { background: #2563eb; color: white; font-size: 0.85rem; padding: 8px 14px; }
@@ -316,6 +323,51 @@
             padding: 18px;
             border-radius: 8px;
             text-align: center;
+        }
+
+        .respaldo-pesado-box {
+            margin-top: 12px;
+            padding: 14px;
+            background: #f5f3ff;
+            border: 1px solid #c4b5fd;
+            border-left: 5px solid #7c3aed;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .respaldo-pesado-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .respaldo-pesado-title {
+            font-size: 0.86rem;
+            font-weight: bold;
+            color: #5b21b6;
+        }
+
+        .respaldo-pesado-desc {
+            font-size: 0.8rem;
+            color: #374151;
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .respaldo-pesado-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .respaldo-pesado-row input {
+            flex: 1;
+            min-width: 220px;
+            background: #ffffff;
         }
 
         .vb-box {
@@ -971,6 +1023,29 @@
             <div class="file-box">
                 <input type="file" id="in-anexo-pdf" accept="application/pdf">
                 <div id="file-info" style="margin-top:8px; font-size:0.85rem; color:#be185d; font-weight:bold;"></div>
+
+                <!-- RESPALDO EN CARPETA respaldo_sistemas PARA ANEXOS > 750 KB -->
+                <div id="box-respaldo-pesado" class="respaldo-pesado-box no-export">
+                    <div class="respaldo-pesado-head">
+                        <span class="respaldo-pesado-title" id="respaldo-pesado-titulo">Respaldo para anexos pesados (&gt; 750 KB) • Carpeta: respaldo_sistemas</span>
+                        <a
+                            href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgDVEohV0OGJRqXbjWAJJgiMAZey0tlFQQI2DTpOA-rLRQ8?e=ToF9OZ"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-respaldo-nube"
+                        >Abrir carpeta respaldo_sistemas</a>
+                    </div>
+                    <p class="respaldo-pesado-desc" id="respaldo-pesado-instruccion">
+                        Si el PDF supera <strong>750 KB</strong>, súbalo en <strong>respaldo_sistemas</strong> dentro de la carpeta del módulo correspondiente y anote aquí el nombre o ruta del archivo para consultarlo desde cualquier otro equipo:
+                    </p>
+                    <div class="respaldo-pesado-row">
+                        <input
+                            type="text"
+                            id="in-anexo-respaldo-nube"
+                            placeholder="Ej. respaldo_sistemas / 050351 / ANEXO_SEM49.pdf"
+                        >
+                    </div>
+                </div>
             </div>
 
             <div class="avance-bar" id="bloque-estado-captura-mac">
@@ -1414,6 +1489,21 @@
             ]);
         }
 
+        function actualizarTextoCarpetaRespaldo() {
+            const mac = getMacActual();
+            const instr = document.getElementById("respaldo-pesado-instruccion");
+            const inputResp = document.getElementById("in-anexo-respaldo-nube");
+            if (instr) {
+                const subcarpetaTxt = mac ? `respaldo_sistemas / ${mac}` : "respaldo_sistemas / [Número de Módulo]";
+                instr.innerHTML = `Si el PDF supera <strong>750 KB</strong>, súbalo en <strong>${subcarpetaTxt}</strong> y anote aquí el nombre del archivo para consultarlo desde cualquier otro equipo:`;
+            }
+            if (inputResp && !inputResp.value) {
+                inputResp.placeholder = mac
+                    ? `Ej. respaldo_sistemas / ${mac} / ANEXO_SEM49.pdf`
+                    : "Ej. respaldo_sistemas / 050351 / ANEXO_SEM49.pdf";
+            }
+        }
+
         function actualizarResalteChipsMac() {
             const macActual = getMacActual();
             MACS_PRINCIPALES.forEach(m => {
@@ -1436,13 +1526,14 @@
                 return;
             }
 
+            const tieneAnexo = Boolean(data.anexoPdfNombre || (data.anexoRespaldoNube && data.anexoRespaldoNube.trim()));
             if (data.estatus === "TERMINADA") {
                 dot.classList.add("terminada");
-                txt.textContent = data.anexoPdfNombre ? "Terminada + Anexo" : "Terminada";
+                txt.textContent = tieneAnexo ? "Terminada + Anexo" : "Terminada";
                 txt.style.color = "#065f46";
             } else {
                 dot.classList.add("progreso");
-                txt.textContent = data.anexoPdfNombre ? "En progreso + Anexo" : "En progreso";
+                txt.textContent = tieneAnexo ? "En progreso + Anexo" : "En progreso";
                 txt.style.color = "#92400e";
             }
         }
@@ -1485,6 +1576,7 @@
                 }
             });
             actualizarResalteChipsMac();
+            actualizarTextoCarpetaRespaldo();
         }
 
         function normalizarNombreFirma(texto) {
@@ -1894,6 +1986,7 @@
                 supNombre: document.getElementById('in-sup-nombre').value,
                 comp1: document.getElementById('in-comp-1').value,
                 comp2: document.getElementById('in-comp-2').value,
+                anexoRespaldoNube: (document.getElementById('in-anexo-respaldo-nube')?.value || "").trim(),
                 vbVocal: Boolean(vbAutorizado),
                 estatus: estatusMinutaActual,
                 actualizadoEn: ultimaActualizacionAvance || new Date().toISOString(),
@@ -1918,6 +2011,7 @@
                 d.vbVocal ||
                 d.estatus === "TERMINADA" ||
                 d.anexoPdfBase64 ||
+                (typeof d.anexoRespaldoNube === "string" && d.anexoRespaldoNube.trim() !== "") ||
                 (Array.isArray(d.p1Rows) && d.p1Rows.length > 0) ||
                 (Array.isArray(d.p2Rows) && d.p2Rows.length > 0) ||
                 (Array.isArray(d.p3Rows) && d.p3Rows.length > 0) ||
@@ -1958,12 +2052,10 @@
             mostrarCargandoEstado(`Preparando y guardando avance de <strong>MAC ${mac}</strong>...`);
 
             const anexoPrep = await prepararAnexoParaSincronizar();
-            if (anexoPrep.excedeLimite) {
-                mostrarEstado(
-                    "#fef3c7",
-                    "#92400e",
-                    `El archivo <strong>${anexoPrep.nombre}</strong> pesa <strong>${anexoPrep.tamanoKb} KB</strong>. Para sincronizarlo en la nube entre máquinas debe pesar menos de <strong>750 KB</strong> (de lo contrario se unirá al descargar el PDF en esta máquina).`
-                );
+            const respaldoInput = document.getElementById("in-anexo-respaldo-nube");
+
+            if (anexoPrep.excedeLimite && respaldoInput && !respaldoInput.value.trim()) {
+                respaldoInput.value = `respaldo_sistemas / ${mac} / ${anexoPrep.nombre}`;
             }
 
             ultimaActualizacionAvance = new Date().toISOString();
@@ -1996,12 +2088,22 @@
                 try {
                     const ok = await consultarConTimeout(guardarFn(mac, payloadAvance), 7000);
                     if (ok) {
-                        const txtAnexo = payloadAvance.anexoPdfNombre ? ` con anexo <strong>${payloadAvance.anexoPdfNombre}</strong>` : "";
-                        mostrarEstado(
-                            "#d1fae5",
-                            "#065f46",
-                            `Avance sincronizado en la nube para <strong>MAC ${mac}</strong>${txtAnexo} (Estado: <strong>${estatusMinutaActual}</strong>). Ya puede revisarse desde otra máquina.`
-                        );
+                        if (anexoPrep.excedeLimite) {
+                            mostrarEstado(
+                                "#fef3c7",
+                                "#92400e",
+                                `Avance sincronizado para <strong>MAC ${mac}</strong>. Como <strong>${anexoPrep.nombre}</strong> pesa <strong>${anexoPrep.tamanoKb} KB</strong> (&gt;750 KB), súbalo en <strong>respaldo_sistemas / ${mac}</strong> usando el botón morado de arriba.`
+                            );
+                        } else {
+                            const txtAnexo = payloadAvance.anexoPdfNombre
+                                ? ` con anexo <strong>${payloadAvance.anexoPdfNombre}</strong>`
+                                : (payloadAvance.anexoRespaldoNube ? ` (Respaldo en nube: <strong>${payloadAvance.anexoRespaldoNube}</strong>)` : "");
+                            mostrarEstado(
+                                "#d1fae5",
+                                "#065f46",
+                                `Avance sincronizado en la nube para <strong>MAC ${mac}</strong>${txtAnexo} (Estado: <strong>${estatusMinutaActual}</strong>). Ya puede revisarse desde otra máquina.`
+                            );
+                        }
                         return;
                     }
                 } catch (errSave) {
@@ -2165,6 +2267,11 @@
                 document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
                 document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
 
+                const respaldoInput = document.getElementById('in-anexo-respaldo-nube');
+                if (respaldoInput) {
+                    respaldoInput.value = d.anexoRespaldoNube || "";
+                }
+
                 vbAutorizado = Boolean(d.vbVocal);
                 vbSolicitandoClave = false;
                 resetearInputPassword();
@@ -2193,7 +2300,11 @@
                     const inputAnexo = document.getElementById("in-anexo-pdf");
                     if (inputAnexo) inputAnexo.value = "";
                     const infoAnexo = document.getElementById("file-info");
-                    if (infoAnexo) infoAnexo.textContent = "";
+                    if (infoAnexo) {
+                        infoAnexo.textContent = d.anexoRespaldoNube
+                            ? `Anexo pesado en carpeta nube: ${d.anexoRespaldoNube}`
+                            : "";
+                    }
                     limpiarAnexosPreview();
                 }
             } finally {
@@ -2250,10 +2361,11 @@
 
                     if (elegido && tieneDatosRelevantes(elegido)) {
                         aplicarDatosEnCampos(elegido, elegido.editId || null, remoto ? "Nube" : "Local");
+                        const respaldoTxt = elegido.anexoRespaldoNube ? ` • Respaldo pesado: <strong>${elegido.anexoRespaldoNube}</strong>` : "";
                         mostrarEstado(
                             "#d1fae5",
                             "#065f46",
-                            `Avance restaurado para <strong>MAC ${macActivo}</strong> (${remoto ? "Nube" : "Respaldo local"}).`
+                            `Avance restaurado para <strong>MAC ${macActivo}</strong> (${remoto ? "Nube" : "Respaldo local"})${respaldoTxt}.`
                         );
                     } else {
                         mostrarEstado("#e0f2fe", "#075985", `Listo para capturar <strong>MAC ${macActivo}</strong>.`);
@@ -2271,6 +2383,7 @@
             document.getElementById('in-num-minuta').value = "";
             document.getElementById('in-nombre-minuta').value = "";
             document.getElementById('in-asuntos-tratados').value = "";
+            document.getElementById('in-anexo-respaldo-nube').value = "";
             document.getElementById('in-sup-nombre').value = CARGOS_SUPERVISION.JEFA;
             vbAutorizado = false;
             vbSolicitandoClave = false;
@@ -2422,7 +2535,9 @@
                 if (MACS_PRINCIPALES.includes(mac)) {
                     aplicarEstadoChipMac(mac, avanceElegido);
                 }
-                const anexoTxt = avanceElegido.anexoPdfNombre ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>` : "";
+                const anexoTxt = avanceElegido.anexoPdfNombre
+                    ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>`
+                    : (avanceElegido.anexoRespaldoNube ? ` • Respaldo nube: <strong>${avanceElegido.anexoRespaldoNube}</strong>` : "");
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
@@ -2446,6 +2561,7 @@
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
+                document.getElementById('in-anexo-respaldo-nube').value = "";
                 document.getElementById('file-info').textContent = "";
                 limpiarAnexosPreview();
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
@@ -2644,7 +2760,15 @@
 
             const anexoData = await obtenerBytesAnexoActual();
             if (!anexoData || !anexoData.bytes || anexoData.bytes.byteLength === 0) {
-                limpiarAnexosPreview();
+                const respaldoTxt = (document.getElementById("in-anexo-respaldo-nube")?.value || "").trim();
+                if (respaldoTxt) {
+                    banner.style.display = "flex";
+                    titleEl.textContent = `Anexo pesado registrado en nube: ${respaldoTxt}`;
+                    countEl.textContent = "Descárguelo de respaldo_sistemas para unirlo en este equipo";
+                    container.innerHTML = "";
+                } else {
+                    limpiarAnexosPreview();
+                }
                 return;
             }
 
@@ -2735,6 +2859,7 @@
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
+                document.getElementById('in-anexo-respaldo-nube').value = "";
                 document.getElementById('file-info').textContent = "";
                 limpiarAnexosPreview();
                 vbAutorizado = false;
@@ -2790,7 +2915,10 @@
         document.getElementById('in-anexo-pdf').addEventListener('change', async function(e) {
             const file = e.target.files[0];
             const info = document.getElementById('file-info');
+            const respaldoInput = document.getElementById('in-anexo-respaldo-nube');
+            const mac = getMacActual();
             limpiarAnexosPreview();
+
             if (!file) {
                 anexoSincronizadoActual = null;
                 info.textContent = "";
@@ -2798,7 +2926,9 @@
                 return;
             }
 
-            info.textContent = `Archivo adjunto: ${file.name}`;
+            const tamanoKb = Math.round(file.size / 1024);
+            info.textContent = `Archivo adjunto: ${file.name} (${tamanoKb} KB)`;
+
             if (file.size <= MAX_ANEXO_SYNC_BYTES) {
                 try {
                     const buf = await file.arrayBuffer();
@@ -2813,7 +2943,14 @@
                 }
             } else {
                 anexoSincronizadoActual = null;
-                info.textContent = `Archivo adjunto: ${file.name} (pesado: se incluirá al generar el PDF local)`;
+                const rutaSugerida = mac
+                    ? `respaldo_sistemas / ${mac} / ${file.name}`
+                    : `respaldo_sistemas / ${file.name}`;
+                if (respaldoInput) {
+                    respaldoInput.value = rutaSugerida;
+                }
+                info.textContent = `Archivo adjunto: ${file.name} (${tamanoKb} KB — supera 750 KB: súbalo a respaldo_sistemas)`;
+                guardarBorradorLocal();
             }
         });
 
@@ -3140,6 +3277,7 @@
                 supervisor: document.getElementById('in-sup-nombre').value.toUpperCase(),
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
+                anexoRespaldoNube: (document.getElementById('in-anexo-respaldo-nube')?.value || "").trim(),
                 estatus: estatusMinutaActual,
                 vbVocal: Boolean(vbAutorizado),
                 vocalAutorizo: "MSTRO. IVÁN CHAVEZ HIDALGO",
