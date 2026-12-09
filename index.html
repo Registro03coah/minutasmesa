@@ -915,7 +915,7 @@
         <div class="card">
             <h2 class="card-title">Anexar Reporte y Evidencias</h2>
             <p style="font-size:0.85rem; color:#4b5563;">
-                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al documento final.
+                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al documento final y sincronizarlo en la nube con su avance.
             </p>
             <div class="file-box">
                 <input type="file" id="in-anexo-pdf" accept="application/pdf">
@@ -1268,6 +1268,7 @@
         const BORRADOR_ACTIVO_KEY = "minutas_mac_activo_v1";
         const EDITAR_KEY = "minutas_mac_editar_registro_v1";
         const CLAVE_VB_VOCAL = "admin2026";
+        const MAX_ANEXO_SYNC_BYTES = 750 * 1024; // ~750 KB para sincronizar en documento Firestore
 
         const CARGOS_SUPERVISION = {
             ESTATAL: "",
@@ -1299,6 +1300,16 @@
             "RICARDO SOLAR SALAS": "solar.png",
             "ARNOLDO MONTENEGRO GARZA": "arnoldo.png"
         };
+
+        let minutaGuardadaEnFirebase = false;
+        let limpiandoFormulario = false;
+        let registroEditandoId = null;
+        let vbAutorizado = false;
+        let vbSolicitandoClave = false;
+        let estatusMinutaActual = "EN PROGRESO";
+        let ultimaActualizacionAvance = "";
+        let anexoRenderizadoFirma = "";
+        let anexoSincronizadoActual = null; // { name, base64, size }
 
         function actualizarBotonNubePorMAC() {
             const mac = getMacActual();
@@ -1353,15 +1364,6 @@
             imgEl.src = ruta;
         }
 
-        let minutaGuardadaEnFirebase = false;
-        let limpiandoFormulario = false;
-        let registroEditandoId = null;
-        let vbAutorizado = false;
-        let vbSolicitandoClave = false;
-        let estatusMinutaActual = "EN PROGRESO";
-        let ultimaActualizacionAvance = "";
-        let anexoRenderizadoFirma = "";
-
         function sincronizarBotonesAutorizacion() {
             const btnImprimir = document.getElementById("btn-imprimir-directo");
             const btnGuardar = document.getElementById("btn-guardar-firebase");
@@ -1373,7 +1375,7 @@
             actualizarBotonNubePorMAC();
         }
 
-        function actualizarEstatusVisual(estatus, fechaIso = "") {
+        function actualizarEstatusVisual(estatus, fechaIso = "", origenTxt = "") {
             estatusMinutaActual = estatus === "TERMINADA" ? "TERMINADA" : "EN PROGRESO";
             if (fechaIso) ultimaActualizacionAvance = fechaIso;
 
@@ -1401,52 +1403,11 @@
                 if (ultimaActualizacionAvance) {
                     const f = new Date(ultimaActualizacionAvance);
                     const horaTxt = isNaN(f.getTime()) ? "" : f.toLocaleString("es-MX");
-                    info.textContent = horaTxt ? `Último avance guardado: ${horaTxt}` : "";
+                    const sufijo = origenTxt ? ` • ${origenTxt}` : "";
+                    info.textContent = horaTxt ? `Último avance guardado: ${horaTxt}${sufijo}` : "";
                 } else {
-                    info.textContent = "Cada MAC guarda su propio avance sin afectar a los demás módulos.";
+                    info.textContent = "El avance y los anexos se sincronizan en la nube por MAC para revisión del supervisor.";
                 }
-            }
-        }
-
-        function guardarAvanceMac() {
-            const mac = getMacActual();
-            if (!mac) {
-                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para guardar su avance.");
-                return;
-            }
-            ultimaActualizacionAvance = new Date().toISOString();
-            actualizarEstatusVisual(estatusMinutaActual, ultimaActualizacionAvance);
-            guardarBorradorLocal();
-            mostrarEstado(
-                "#d1fae5",
-                "#065f46",
-                `Avance guardado para <strong>MAC ${mac}</strong> (Estado: <strong>${estatusMinutaActual}</strong>).`
-            );
-        }
-
-        function marcarMinutaTerminada() {
-            const mac = getMacActual();
-            if (!mac) {
-                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para cambiar el estado de la minuta.");
-                return;
-            }
-            const nuevoEstatus = estatusMinutaActual === "TERMINADA" ? "EN PROGRESO" : "TERMINADA";
-            ultimaActualizacionAvance = new Date().toISOString();
-            actualizarEstatusVisual(nuevoEstatus, ultimaActualizacionAvance);
-            guardarBorradorLocal();
-
-            if (nuevoEstatus === "TERMINADA") {
-                mostrarEstado(
-                    "#dbeafe",
-                    "#1e40af",
-                    `Minuta del <strong>MAC ${mac}</strong> marcada como <strong>TERMINADA</strong>. Ya puede revisarse en Revisión de Documento y autorizarse.`
-                );
-            } else {
-                mostrarEstado(
-                    "#fef3c7",
-                    "#92400e",
-                    `Minuta del <strong>MAC ${mac}</strong> reabierta en <strong>EN PROGRESO</strong> para seguir capturando avances.`
-                );
             }
         }
 
@@ -1582,6 +1543,191 @@
             status.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
 
+        function arrayBufferToBase64(buffer) {
+            const bytes = new Uint8Array(buffer);
+            const chunkSize = 0x8000;
+            let binary = "";
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUint8Array(base64) {
+            const binary = atob(base64);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        function asignarArchivoEnInputDesdeBytes(bytes, nombreArchivo) {
+            try {
+                const file = new File([bytes], nombreArchivo || "anexo.pdf", { type: "application/pdf" });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                const inputEl = document.getElementById("in-anexo-pdf");
+                if (inputEl) {
+                    inputEl.files = dt.files;
+                }
+                const info = document.getElementById("file-info");
+                if (info) {
+                    info.textContent = `Archivo adjunto: ${file.name} (sincronizado)`;
+                }
+                limpiarAnexosPreview();
+                return true;
+            } catch (err) {
+                console.warn("No se pudo asignar archivo a input:", err);
+                return false;
+            }
+        }
+
+        async function prepararAnexoParaSincronizar() {
+            const inputEl = document.getElementById("in-anexo-pdf");
+            if (inputEl && inputEl.files && inputEl.files.length > 0) {
+                const file = inputEl.files[0];
+                if (file.size > MAX_ANEXO_SYNC_BYTES) {
+                    return {
+                        excedeLimite: true,
+                        nombre: file.name,
+                        tamanoKb: Math.round(file.size / 1024)
+                    };
+                }
+                const buf = await file.arrayBuffer();
+                const base64 = arrayBufferToBase64(buf);
+                anexoSincronizadoActual = {
+                    name: file.name,
+                    base64,
+                    size: file.size
+                };
+                return {
+                    excedeLimite: false,
+                    anexoPdfNombre: file.name,
+                    anexoPdfBase64: base64,
+                    anexoPdfSize: file.size
+                };
+            }
+
+            if (anexoSincronizadoActual && anexoSincronizadoActual.base64) {
+                return {
+                    excedeLimite: false,
+                    anexoPdfNombre: anexoSincronizadoActual.name,
+                    anexoPdfBase64: anexoSincronizadoActual.base64,
+                    anexoPdfSize: anexoSincronizadoActual.size || 0
+                };
+            }
+
+            return {
+                excedeLimite: false,
+                anexoPdfNombre: "",
+                anexoPdfBase64: "",
+                anexoPdfSize: 0
+            };
+        }
+
+        function recolectarEstadoCompletoFormulario() {
+            const p1Rows = [];
+            document.querySelectorAll('#p1-rows .dynamic-row').forEach(r => {
+                p1Rows.push({
+                    inh: r.querySelector('.p1-inh')?.value || "NO",
+                    dia: r.querySelector('.p1-dia')?.value || "",
+                    cau: r.querySelector('.p1-cau')?.value || "",
+                    desc: r.querySelector('.p1-desc')?.value || "",
+                    sol: r.querySelector('.p1-sol')?.value || ""
+                });
+            });
+
+            const p2Rows = [];
+            document.querySelectorAll('#p2-rows .dynamic-row').forEach(r => {
+                p2Rows.push({
+                    fecha: r.querySelector('.p2-fecha')?.value || "",
+                    script: r.querySelector('.p2-script')?.value || "",
+                    ver: r.querySelector('.p2-ver')?.value || "",
+                    otro: r.querySelector('.p2-otro')?.value || "",
+                    obs: r.querySelector('.p2-obs')?.value || ""
+                });
+            });
+
+            const p3Rows = [];
+            document.querySelectorAll('#p3-rows .dynamic-row').forEach(r => {
+                p3Rows.push({
+                    fecha: r.querySelector('.p3-fecha')?.value || "",
+                    equipo: r.querySelector('.p3-equipo')?.value || "",
+                    falla: r.querySelector('.p3-falla')?.value || "",
+                    inst: r.querySelector('.p3-inst')?.value || ""
+                });
+            });
+
+            const p5Rows = [];
+            document.querySelectorAll('#p5-rows .dynamic-row').forEach(r => {
+                p5Rows.push({
+                    fecha: r.querySelector('.p5-fecha')?.value || "",
+                    sec: r.querySelector('.p5-sec')?.value || "",
+                    rep: r.querySelector('.p5-rep')?.value || "SI",
+                    sit: r.querySelector('.p5-sit')?.value || ""
+                });
+            });
+
+            const depRows = [];
+            document.querySelectorAll('#dep-rows .dynamic-row').forEach(r => {
+                depRows.push({
+                    dpi: r.querySelector('.dep-dpi')?.value || "",
+                    usi: r.querySelector('.dep-usi')?.value || "",
+                    dom: r.querySelector('.dep-dom')?.value || "",
+                    obs: r.querySelector('.dep-obs')?.value || ""
+                });
+            });
+
+            const asistencia = [];
+            document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
+                asistencia.push({
+                    nombre: r.querySelector('.asis-nombre')?.value || "",
+                    puesto: r.querySelector('.asis-puesto')?.value || "RM"
+                });
+            });
+
+            const macActual = getMacActual();
+            return {
+                editId: registroEditandoId || null,
+                macSelect: document.getElementById('in-mac').value,
+                mac: macActual,
+                macCustom: document.getElementById('in-mac-custom').value,
+                fecha: document.getElementById('in-fecha').value,
+                numMinuta: document.getElementById('in-num-minuta').value,
+                nombreMinuta: document.getElementById('in-nombre-minuta').value,
+                horaInicio: document.getElementById('in-hora-inicio').value,
+                horaFin: document.getElementById('in-hora-fin').value,
+                responsable: document.getElementById('in-responsable').value,
+                asuntosTratados: document.getElementById('in-asuntos-tratados').value,
+                p1Estado: document.querySelector('input[name="p1_estado"]:checked')?.value || "NINGUNA",
+                p1Rows,
+                p2Estado: document.querySelector('input[name="p2_estado"]:checked')?.value || "NINGUNA",
+                p2Rows,
+                p3Estado: document.querySelector('input[name="p3_estado"]:checked')?.value || "NINGUNA",
+                p3Rows,
+                padron: document.getElementById('in-padron').value,
+                sogec: document.getElementById('in-sogec').value,
+                p5Estado: document.querySelector('input[name="p5_estado"]:checked')?.value || "NO",
+                p5Rows,
+                p6Calle: document.querySelector('input[name="p6_calle"]:checked')?.value || "NO",
+                depEstado: document.querySelector('input[name="dep_estado"]:checked')?.value || "NO",
+                depRows,
+                supEstado: document.querySelector('input[name="sup_estado"]:checked')?.value || "NO",
+                supArea: document.querySelector('input[name="sup_area"]:checked')?.value || "JEFA",
+                supInc: document.getElementById('in-sup-incidencias').value,
+                supSeg: document.getElementById('in-sup-seguimiento').value,
+                supNombre: document.getElementById('in-sup-nombre').value,
+                comp1: document.getElementById('in-comp-1').value,
+                comp2: document.getElementById('in-comp-2').value,
+                vbVocal: Boolean(vbAutorizado),
+                estatus: estatusMinutaActual,
+                actualizadoEn: ultimaActualizacionAvance || new Date().toISOString(),
+                asistencia
+            };
+        }
+
         function tieneDatosRelevantes(d) {
             if (!d) return false;
             return Boolean(
@@ -1597,6 +1743,12 @@
                 d.comp2 ||
                 d.vbVocal ||
                 d.estatus === "TERMINADA" ||
+                d.anexoPdfBase64 ||
+                (Array.isArray(d.p1Rows) && d.p1Rows.length > 0) ||
+                (Array.isArray(d.p2Rows) && d.p2Rows.length > 0) ||
+                (Array.isArray(d.p3Rows) && d.p3Rows.length > 0) ||
+                (Array.isArray(d.p5Rows) && d.p5Rows.length > 0) ||
+                (Array.isArray(d.depRows) && d.depRows.length > 0) ||
                 (typeof d.asuntosTratados === "string" && d.asuntosTratados.trim() !== "")
             );
         }
@@ -1604,56 +1756,94 @@
         function guardarBorradorLocal() {
             if (limpiandoFormulario) return;
             try {
-                const asistencia = [];
-                document.querySelectorAll('#asistencia-rows .dynamic-row').forEach(r => {
-                    asistencia.push({
-                        nombre: r.querySelector('.asis-nombre')?.value || "",
-                        puesto: r.querySelector('.asis-puesto')?.value || "RM"
-                    });
-                });
-
-                const macActual = getMacActual();
-                const draft = {
-                    editId: registroEditandoId || null,
-                    macSelect: document.getElementById('in-mac').value,
-                    mac: macActual,
-                    macCustom: document.getElementById('in-mac-custom').value,
-                    fecha: document.getElementById('in-fecha').value,
-                    numMinuta: document.getElementById('in-num-minuta').value,
-                    nombreMinuta: document.getElementById('in-nombre-minuta').value,
-                    horaInicio: document.getElementById('in-hora-inicio').value,
-                    horaFin: document.getElementById('in-hora-fin').value,
-                    responsable: document.getElementById('in-responsable').value,
-                    asuntosTratados: document.getElementById('in-asuntos-tratados').value,
-                    padron: document.getElementById('in-padron').value,
-                    sogec: document.getElementById('in-sogec').value,
-                    p6Calle: document.querySelector('input[name="p6_calle"]:checked')?.value || "NO",
-                    supEstado: document.querySelector('input[name="sup_estado"]:checked')?.value || "NO",
-                    supArea: document.querySelector('input[name="sup_area"]:checked')?.value || "JEFA",
-                    supInc: document.getElementById('in-sup-incidencias').value,
-                    supSeg: document.getElementById('in-sup-seguimiento').value,
-                    supNombre: document.getElementById('in-sup-nombre').value,
-                    comp1: document.getElementById('in-comp-1').value,
-                    comp2: document.getElementById('in-comp-2').value,
-                    vbVocal: Boolean(vbAutorizado),
-                    estatus: estatusMinutaActual,
-                    actualizadoEn: ultimaActualizacionAvance || new Date().toISOString(),
-                    asistencia
-                };
-
+                const draft = recolectarEstadoCompletoFormulario();
+                if (anexoSincronizadoActual && anexoSincronizadoActual.base64) {
+                    draft.anexoPdfNombre = anexoSincronizadoActual.name;
+                    draft.anexoPdfBase64 = anexoSincronizadoActual.base64;
+                    draft.anexoPdfSize = anexoSincronizadoActual.size || 0;
+                }
+                const macActual = draft.mac;
                 if (!tieneDatosRelevantes(draft)) {
                     localStorage.removeItem(claveBorradorPorMac(macActual));
                     return;
                 }
-
                 localStorage.setItem(claveBorradorPorMac(macActual), JSON.stringify(draft));
                 localStorage.setItem(BORRADOR_ACTIVO_KEY, macActual || "SIN_MAC");
             } catch (e) {
-                console.warn("No se pudo guardar borrador:", e);
+                console.warn("No se pudo guardar borrador local:", e);
             }
         }
 
-        function aplicarDatosEnCampos(d, docId = null) {
+        async function guardarAvanceMac() {
+            const mac = getMacActual();
+            if (!mac) {
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para guardar su avance.");
+                return;
+            }
+
+            const anexoPrep = await prepararAnexoParaSincronizar();
+            if (anexoPrep.excedeLimite) {
+                mostrarEstado(
+                    "#fef3c7",
+                    "#92400e",
+                    `El archivo <strong>${anexoPrep.nombre}</strong> pesa <strong>${anexoPrep.tamanoKb} KB</strong>. Para sincronizarlo en la nube entre máquinas debe pesar menos de <strong>750 KB</strong> (de lo contrario se unirá al descargar el PDF en esta máquina).`
+                );
+            }
+
+            ultimaActualizacionAvance = new Date().toISOString();
+            actualizarEstatusVisual(estatusMinutaActual, ultimaActualizacionAvance, "Nube y local");
+
+            const payloadAvance = recolectarEstadoCompletoFormulario();
+            if (!anexoPrep.excedeLimite && anexoPrep.anexoPdfBase64) {
+                payloadAvance.anexoPdfNombre = anexoPrep.anexoPdfNombre;
+                payloadAvance.anexoPdfBase64 = anexoPrep.anexoPdfBase64;
+                payloadAvance.anexoPdfSize = anexoPrep.anexoPdfSize || 0;
+            } else {
+                payloadAvance.anexoPdfNombre = "";
+                payloadAvance.anexoPdfBase64 = "";
+                payloadAvance.anexoPdfSize = 0;
+            }
+
+            try {
+                localStorage.setItem(claveBorradorPorMac(mac), JSON.stringify(payloadAvance));
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
+            } catch (e) {
+                console.warn("Borrador local excede cuota:", e);
+            }
+
+            if (window.guardarAvanceMACFirebase) {
+                const ok = await window.guardarAvanceMACFirebase(mac, payloadAvance);
+                if (ok) {
+                    const txtAnexo = payloadAvance.anexoPdfNombre ? ` con anexo <strong>${payloadAvance.anexoPdfNombre}</strong>` : "";
+                    mostrarEstado(
+                        "#d1fae5",
+                        "#065f46",
+                        `Avance sincronizado en la nube para <strong>MAC ${mac}</strong>${txtAnexo} (Estado: <strong>${estatusMinutaActual}</strong>). Ya puede revisarse desde otra máquina.`
+                    );
+                    return;
+                }
+            }
+
+            mostrarEstado(
+                "#fef3c7",
+                "#92400e",
+                `Avance guardado localmente para <strong>MAC ${mac}</strong>, pero no se pudo confirmar la subida a la nube.`
+            );
+        }
+
+        async function marcarMinutaTerminada() {
+            const mac = getMacActual();
+            if (!mac) {
+                mostrarEstado("#fee2e2", "#991b1b", "Seleccione primero un MAC para cambiar el estado de la minuta.");
+                return;
+            }
+            const nuevoEstatus = estatusMinutaActual === "TERMINADA" ? "EN PROGRESO" : "TERMINADA";
+            ultimaActualizacionAvance = new Date().toISOString();
+            actualizarEstatusVisual(nuevoEstatus, ultimaActualizacionAvance, "Nube y local");
+            await guardarAvanceMac();
+        }
+
+        function aplicarDatosEnCampos(d, docId = null, origenTxt = "") {
             limpiandoFormulario = true;
             try {
                 registroEditandoId = docId || d.editId || null;
@@ -1688,9 +1878,97 @@
                 document.getElementById('in-padron').value = d.padron || "";
                 document.getElementById('in-sogec').value = d.sogec || "";
 
+                // Punto 1
+                const p1Est = d.p1Estado || "NINGUNA";
+                const p1Radio = document.querySelector(`input[name="p1_estado"][value="${p1Est}"]`);
+                if (p1Radio) p1Radio.checked = true;
+                toggleSection('p1-box', p1Est === "SI");
+                document.getElementById('p1-rows').innerHTML = "";
+                if (Array.isArray(d.p1Rows) && d.p1Rows.length > 0) {
+                    d.p1Rows.forEach(item => {
+                        addP1Row();
+                        const row = document.getElementById('p1-rows').lastElementChild;
+                        if (row) {
+                            row.querySelector('.p1-inh').value = item.inh || "NO";
+                            row.querySelector('.p1-dia').value = item.dia || "";
+                            row.querySelector('.p1-cau').value = item.cau || "";
+                            row.querySelector('.p1-desc').value = item.desc || "";
+                            row.querySelector('.p1-sol').value = item.sol || "";
+                        }
+                    });
+                }
+
+                // Punto 2
+                const p2Est = d.p2Estado || "NINGUNA";
+                const p2Radio = document.querySelector(`input[name="p2_estado"][value="${p2Est}"]`);
+                if (p2Radio) p2Radio.checked = true;
+                toggleSection('p2-box', p2Est === "SI");
+                document.getElementById('p2-rows').innerHTML = "";
+                if (Array.isArray(d.p2Rows) && d.p2Rows.length > 0) {
+                    d.p2Rows.forEach(item => addP2Row(item.fecha || "", item.script || "", item.ver || "", item.otro || "", item.obs || ""));
+                }
+
+                // Punto 3
+                const p3Est = d.p3Estado || "NINGUNA";
+                const p3Radio = document.querySelector(`input[name="p3_estado"][value="${p3Est}"]`);
+                if (p3Radio) p3Radio.checked = true;
+                toggleSection('p3-box', p3Est === "SI");
+                document.getElementById('p3-rows').innerHTML = "";
+                if (Array.isArray(d.p3Rows) && d.p3Rows.length > 0) {
+                    d.p3Rows.forEach(item => {
+                        addP3Row();
+                        const row = document.getElementById('p3-rows').lastElementChild;
+                        if (row) {
+                            row.querySelector('.p3-fecha').value = item.fecha || "";
+                            row.querySelector('.p3-equipo').value = item.equipo || "";
+                            row.querySelector('.p3-falla').value = item.falla || "";
+                            row.querySelector('.p3-inst').value = item.inst || "";
+                        }
+                    });
+                }
+
+                // Punto 5
+                const p5Est = d.p5Estado || "NO";
+                const p5Radio = document.querySelector(`input[name="p5_estado"][value="${p5Est}"]`);
+                if (p5Radio) p5Radio.checked = true;
+                toggleSection('p5-box', p5Est === "SI");
+                document.getElementById('p5-rows').innerHTML = "";
+                if (Array.isArray(d.p5Rows) && d.p5Rows.length > 0) {
+                    d.p5Rows.forEach(item => {
+                        addP5Row();
+                        const row = document.getElementById('p5-rows').lastElementChild;
+                        if (row) {
+                            row.querySelector('.p5-fecha').value = item.fecha || "";
+                            row.querySelector('.p5-sec').value = item.sec || "";
+                            row.querySelector('.p5-rep').value = item.rep || "SI";
+                            row.querySelector('.p5-sit').value = item.sit || "";
+                        }
+                    });
+                }
+
+                // Punto 6 y Depuración
                 const p6El = document.querySelector(`input[name="p6_calle"][value="${d.p6Calle || "NO"}"]`);
                 if (p6El) p6El.checked = true;
 
+                const depEst = d.depEstado || "NO";
+                const depRadio = document.querySelector(`input[name="dep_estado"][value="${depEst}"]`);
+                if (depRadio) depRadio.checked = true;
+                toggleSection('dep-box', depEst === "SI");
+                document.getElementById('dep-rows').innerHTML = "";
+                if (Array.isArray(d.depRows) && d.depRows.length > 0) {
+                    d.depRows.forEach(item => {
+                        addDepRow();
+                        const row = document.getElementById('dep-rows').lastElementChild;
+                        if (row) {
+                            row.querySelector('.dep-dpi').value = item.dpi || "";
+                            row.querySelector('.dep-usi').value = item.usi || "";
+                            row.querySelector('.dep-dom').value = item.dom || "";
+                            row.querySelector('.dep-obs').value = item.obs || "";
+                        }
+                    });
+                }
+
+                // Supervisiones
                 const supEst = d.supEstado || "NO";
                 const supEl = document.querySelector(`input[name="sup_estado"][value="${supEst}"]`);
                 if (supEl) {
@@ -1704,6 +1982,8 @@
                 document.getElementById('in-sup-incidencias').value = d.supInc || d.supIncidencias || "";
                 document.getElementById('in-sup-seguimiento').value = d.supSeg || d.supSeguimiento || "";
                 document.getElementById('in-sup-nombre').value = d.supervisor || d.supNombre || CARGOS_SUPERVISION[areaVal] || "";
+
+                // Compromisos
                 document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
                 document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
 
@@ -1712,34 +1992,52 @@
                 resetearInputPassword();
                 actualizarEstadoVisualVB(false);
 
-                actualizarEstatusVisual(d.estatus || "EN PROGRESO", d.actualizadoEn || "");
+                actualizarEstatusVisual(d.estatus || "EN PROGRESO", d.actualizadoEn || "", origenTxt);
 
+                // Asistencia
                 const rmNombre = RESPONSABLES_MAC[macVal] || d.responsable || "";
                 document.getElementById('asistencia-rows').innerHTML = "";
-                if (rmNombre) {
-                    addAsistenciaRow(rmNombre, "RM");
+                if (Array.isArray(d.asistencia) && d.asistencia.length > 0) {
+                    d.asistencia.forEach(a => addAsistenciaRow(a.nombre || "", a.puesto || "RM"));
                 } else {
-                    addAsistenciaRow("", "RM");
+                    addAsistenciaRow(rmNombre, "RM");
+                }
+
+                // Anexo PDF sincronizado
+                if (d.anexoPdfBase64) {
+                    anexoSincronizadoActual = {
+                        name: d.anexoPdfNombre || "anexo.pdf",
+                        base64: d.anexoPdfBase64,
+                        size: d.anexoPdfSize || 0
+                    };
+                    const bytes = base64ToUint8Array(d.anexoPdfBase64);
+                    asignarArchivoEnInputDesdeBytes(bytes, anexoSincronizadoActual.name);
+                } else {
+                    anexoSincronizadoActual = null;
+                    const inputAnexo = document.getElementById("in-anexo-pdf");
+                    if (inputAnexo) inputAnexo.value = "";
+                    const infoAnexo = document.getElementById("file-info");
+                    if (infoAnexo) infoAnexo.textContent = "";
+                    limpiarAnexosPreview();
                 }
             } finally {
                 limpiandoFormulario = false;
             }
         }
 
-        function cargarBorradorDeMac(mac) {
+        function cargarBorradorLocalDeMac(mac) {
             try {
                 const raw = localStorage.getItem(claveBorradorPorMac(mac));
-                if (!raw) return false;
+                if (!raw) return null;
                 const d = JSON.parse(raw);
-                if (!tieneDatosRelevantes(d)) return false;
-                aplicarDatosEnCampos(d, d.editId || null);
-                return true;
+                if (!tieneDatosRelevantes(d)) return null;
+                return d;
             } catch (e) {
-                return false;
+                return null;
             }
         }
 
-        function restaurarAlIniciar() {
+        async function restaurarAlIniciar() {
             try {
                 const rawEdit = localStorage.getItem(EDITAR_KEY);
                 if (rawEdit) {
@@ -1747,9 +2045,9 @@
                     const parsedEdit = JSON.parse(rawEdit);
                     if (parsedEdit && parsedEdit.registro) {
                         const docId = parsedEdit.modo === "EDITAR" ? (parsedEdit.registro.id || null) : null;
-                        aplicarDatosEnCampos(parsedEdit.registro, docId);
+                        aplicarDatosEnCampos(parsedEdit.registro, docId, "Registro");
                         if (parsedEdit.modo === "VER") {
-                            generarVistaPrevia();
+                            await generarVistaPrevia();
                         } else {
                             mostrarEstado("#e0f2fe", "#075985", "Registro cargado para editar.");
                         }
@@ -1758,15 +2056,26 @@
                 }
 
                 const macActivo = localStorage.getItem(BORRADOR_ACTIVO_KEY);
-                if (macActivo && macActivo !== "SIN_MAC" && cargarBorradorDeMac(macActivo)) {
-                    return;
+                if (macActivo && macActivo !== "SIN_MAC") {
+                    let remoto = null;
+                    if (window.leerAvanceMACFirebase) {
+                        remoto = await window.leerAvanceMACFirebase(macActivo);
+                    }
+                    const local = cargarBorradorLocalDeMac(macActivo);
+                    const elegido = remoto && local
+                        ? (new Date(remoto.actualizadoEn || 0) >= new Date(local.actualizadoEn || 0) ? remoto : local)
+                        : (remoto || local);
+
+                    if (elegido && tieneDatosRelevantes(elegido)) {
+                        aplicarDatosEnCampos(elegido, elegido.editId || null, remoto ? "Nube" : "Local");
+                    }
                 }
             } catch (e) {
                 console.warn("Error al restaurar datos:", e);
             }
         }
 
-        window.onload = function() {
+        window.onload = async function() {
             limpiandoFormulario = true;
             document.getElementById('in-mac').value = "";
             document.getElementById('in-fecha').value = "";
@@ -1787,7 +2096,7 @@
             addAsistenciaRow("", "RM");
             limpiandoFormulario = false;
 
-            restaurarAlIniciar();
+            await restaurarAlIniciar();
             registrarCambiosFormulario();
         };
 
@@ -1822,14 +2131,21 @@
             contAsistencia.innerHTML = "";
             addAsistenciaRow(rm, "RM");
             actualizarBotonNubePorMAC();
-            guardarBorradorLocal();
         }
 
-        function onMacCustomInput() {
+        async function onMacCustomInput() {
             actualizarBotonNubePorMAC();
             const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
-            if (customMac && cargarBorradorDeMac(customMac)) return;
-            guardarBorradorLocal();
+            if (!customMac) return;
+            let remoto = null;
+            if (window.leerAvanceMACFirebase) {
+                remoto = await window.leerAvanceMACFirebase(customMac);
+            }
+            const local = cargarBorradorLocalDeMac(customMac);
+            const elegido = remoto || local;
+            if (elegido && tieneDatosRelevantes(elegido)) {
+                aplicarDatosEnCampos(elegido, elegido.editId || null, remoto ? "Nube" : "Local");
+            }
         }
 
         async function cargarDatosMAC() {
@@ -1843,29 +2159,52 @@
                 const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
                 aplicarDatosMAC("OTRO", { responsable: "" });
                 actualizarEstatusVisual("EN PROGRESO", "");
-                if (customMac) cargarBorradorDeMac(customMac);
+                if (customMac) await onMacCustomInput();
                 return;
             }
             boxOtro.style.display = "none";
 
             if (!mac) {
+                anexoSincronizadoActual = null;
                 aplicarDatosMAC("", { responsable: "" });
                 actualizarEstatusVisual("EN PROGRESO", "");
                 localStorage.setItem(BORRADOR_ACTIVO_KEY, "SIN_MAC");
                 return;
             }
 
+            mostrarEstado("#e0f2fe", "#075985", `Consultando avance y anexos de <strong>MAC ${mac}</strong>...`);
+
             let datosMac = { responsable: RESPONSABLES_MAC[mac] || "" };
             if (window.leerCatalogoMACFirebase) {
-                const remoto = await window.leerCatalogoMACFirebase(mac);
-                if (remoto && remoto.responsable) {
-                    datosMac = remoto;
+                const remotoCat = await window.leerCatalogoMACFirebase(mac);
+                if (remotoCat && remotoCat.responsable) {
+                    datosMac = remotoCat;
                 }
             }
 
-            const tieneBorrador = cargarBorradorDeMac(mac);
-            if (!tieneBorrador) {
+            let avanceRemoto = null;
+            if (window.leerAvanceMACFirebase) {
+                avanceRemoto = await window.leerAvanceMACFirebase(mac);
+            }
+            const avanceLocal = cargarBorradorLocalDeMac(mac);
+
+            const avanceElegido = avanceRemoto && avanceLocal
+                ? (new Date(avanceRemoto.actualizadoEn || 0) >= new Date(avanceLocal.actualizadoEn || 0) ? avanceRemoto : avanceLocal)
+                : (avanceRemoto || avanceLocal);
+
+            if (avanceElegido && tieneDatosRelevantes(avanceElegido)) {
+                aplicarDatosEnCampos(avanceElegido, avanceElegido.editId || null, avanceRemoto ? "Nube" : "Local");
+                const anexoTxt = avanceElegido.anexoPdfNombre ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>` : "";
+                mostrarEstado(
+                    "#d1fae5",
+                    "#065f46",
+                    `Cargado avance de <strong>MAC ${mac}</strong> (Estado: <strong>${avanceElegido.estatus || "EN PROGRESO"}</strong>)${anexoTxt}.`
+                );
+            } else {
                 limpiandoFormulario = true;
+                anexoSincronizadoActual = null;
+                registroEditandoId = null;
+                actualizarBadgeEdicion();
                 document.getElementById('in-fecha').value = "";
                 document.getElementById('in-num-minuta').value = "";
                 document.getElementById('in-nombre-minuta').value = "";
@@ -1878,21 +2217,35 @@
                 document.getElementById('in-sup-seguimiento').value = "";
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
+                document.getElementById('in-anexo-pdf').value = "";
+                document.getElementById('file-info').textContent = "";
+                limpiarAnexosPreview();
+                document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p3_estado"][value="NINGUNA"]').checked = true;
+                document.querySelector('input[name="p5_estado"][value="NO"]').checked = true;
+                document.querySelector('input[name="p6_calle"][value="NO"]').checked = true;
+                document.querySelector('input[name="dep_estado"][value="NO"]').checked = true;
+                document.querySelector('input[name="sup_estado"][value="NO"]').checked = true;
+                ['p1-box', 'p2-box', 'p3-box', 'p5-box', 'dep-box', 'sup-box'].forEach(id => {
+                    document.getElementById(id).style.display = 'none';
+                });
+                ['p1-rows', 'p2-rows', 'p3-rows', 'p5-rows', 'dep-rows'].forEach(id => {
+                    document.getElementById(id).innerHTML = '';
+                });
                 vbAutorizado = false;
                 vbSolicitandoClave = false;
                 resetearInputPassword();
                 actualizarEstadoVisualVB(false);
                 actualizarEstatusVisual("EN PROGRESO", "");
                 limpiandoFormulario = false;
-            }
 
-            const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
-            if (responsableOficial) {
+                const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
                 document.getElementById('in-responsable').value = responsableOficial;
                 const contAsistencia = document.getElementById('asistencia-rows');
                 contAsistencia.innerHTML = "";
                 addAsistenciaRow(responsableOficial, "RM");
-                guardarBorradorLocal();
+                mostrarEstado("#e0f2fe", "#075985", `Sin avance previo registrado para <strong>MAC ${mac}</strong>.`);
             }
 
             actualizarBotonNubePorMAC();
@@ -2023,20 +2376,35 @@
             if (container) container.innerHTML = "";
         }
 
-        async function renderizarAnexoEnVistaPrevia() {
+        async function obtenerBytesAnexoActual() {
             const fileInput = document.getElementById("in-anexo-pdf");
+            if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const buf = await file.arrayBuffer();
+                return { name: file.name, bytes: new Uint8Array(buf) };
+            }
+            if (anexoSincronizadoActual && anexoSincronizadoActual.base64) {
+                return {
+                    name: anexoSincronizadoActual.name || "anexo.pdf",
+                    bytes: base64ToUint8Array(anexoSincronizadoActual.base64)
+                };
+            }
+            return null;
+        }
+
+        async function renderizarAnexoEnVistaPrevia() {
             const banner = document.getElementById("anexos-preview-banner");
             const titleEl = document.getElementById("anexos-preview-title");
             const countEl = document.getElementById("anexos-preview-count");
             const container = document.getElementById("anexos-pages-container");
 
-            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            const anexoData = await obtenerBytesAnexoActual();
+            if (!anexoData || !anexoData.bytes || anexoData.bytes.byteLength === 0) {
                 limpiarAnexosPreview();
                 return;
             }
 
-            const file = fileInput.files[0];
-            const firmaActual = `${file.name}_${file.size}_${file.lastModified}`;
+            const firmaActual = `${anexoData.name}_${anexoData.bytes.byteLength}`;
             if (anexoRenderizadoFirma === firmaActual && container.children.length > 0) {
                 banner.style.display = "flex";
                 return;
@@ -2044,21 +2412,21 @@
 
             if (!window.pdfjsLib) {
                 banner.style.display = "flex";
-                titleEl.textContent = `Anexo: ${file.name}`;
+                titleEl.textContent = `Anexo: ${anexoData.name}`;
                 countEl.textContent = "No se pudo cargar el visor de páginas PDF.";
                 container.innerHTML = "";
                 return;
             }
 
             try {
-                const arrayBuffer = await file.arrayBuffer();
-                const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+                const copiaBytes = anexoData.bytes.slice();
+                const loadingTask = window.pdfjsLib.getDocument({ data: copiaBytes });
                 const pdfDoc = await loadingTask.promise;
                 const totalPages = pdfDoc.numPages;
 
                 container.innerHTML = "";
                 banner.style.display = "flex";
-                titleEl.textContent = `Documento Anexo: ${file.name}`;
+                titleEl.textContent = `Documento Anexo: ${anexoData.name}`;
                 countEl.textContent = `Páginas anexas: ${totalPages}`;
 
                 for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
@@ -2070,7 +2438,7 @@
 
                     const pageLabel = document.createElement("div");
                     pageLabel.className = "anexo-page-num";
-                    pageLabel.textContent = `ANEXO — ${file.name} (Página ${pageNum} de ${totalPages})`;
+                    pageLabel.textContent = `ANEXO — ${anexoData.name} (Página ${pageNum} de ${totalPages})`;
 
                     const canvas = document.createElement("canvas");
                     const ctx = canvas.getContext("2d");
@@ -2088,13 +2456,13 @@
             } catch (err) {
                 console.error("Error al renderizar PDF anexo en vista previa:", err);
                 banner.style.display = "flex";
-                titleEl.textContent = `Anexo: ${file.name}`;
+                titleEl.textContent = `Anexo: ${anexoData.name}`;
                 countEl.textContent = "Error al previsualizar el PDF adjunto (sí se unirá al descargar el PDF).";
                 container.innerHTML = "";
             }
         }
 
-        function limpiarParaSiguienteMinuta() {
+        async function limpiarParaSiguienteMinuta() {
             const macActual = getMacActual();
             const confirmar = confirm("¿Desea limpiar todos los campos del cuestionario?");
             if (!confirmar) return;
@@ -2102,6 +2470,7 @@
             limpiandoFormulario = true;
             try {
                 registroEditandoId = null;
+                anexoSincronizadoActual = null;
                 actualizarBadgeEdicion();
 
                 document.getElementById('in-mac').value = "";
@@ -2157,6 +2526,10 @@
                 localStorage.removeItem(BORRADOR_ACTIVO_KEY);
                 localStorage.removeItem(EDITAR_KEY);
                 minutaGuardadaEnFirebase = false;
+
+                if (macActual && window.borrarAvanceMACFirebase) {
+                    await window.borrarAvanceMACFirebase(macActual);
+                }
             } finally {
                 setTimeout(() => {
                     limpiandoFormulario = false;
@@ -2166,11 +2539,34 @@
             mostrarEstado('#e0f2fe', '#075985', 'Datos limpiados.');
         }
 
-        document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
+        document.getElementById('in-anexo-pdf').addEventListener('change', async function(e) {
             const file = e.target.files[0];
             const info = document.getElementById('file-info');
             limpiarAnexosPreview();
-            info.textContent = file ? `Archivo adjunto: ${file.name}` : "";
+            if (!file) {
+                anexoSincronizadoActual = null;
+                info.textContent = "";
+                guardarBorradorLocal();
+                return;
+            }
+
+            info.textContent = `Archivo adjunto: ${file.name}`;
+            if (file.size <= MAX_ANEXO_SYNC_BYTES) {
+                try {
+                    const buf = await file.arrayBuffer();
+                    anexoSincronizadoActual = {
+                        name: file.name,
+                        base64: arrayBufferToBase64(buf),
+                        size: file.size
+                    };
+                    guardarBorradorLocal();
+                } catch (err) {
+                    console.warn("No se pudo leer anexo en memoria:", err);
+                }
+            } else {
+                anexoSincronizadoActual = null;
+                info.textContent = `Archivo adjunto: ${file.name} (pesado: se incluirá al generar el PDF local)`;
+            }
         });
 
         function formatearFechaMX(fechaISO) {
@@ -2293,6 +2689,7 @@
 
             const supNombreVal = document.getElementById('in-sup-nombre').value.toUpperCase();
 
+            // Si NO hubo supervisión, no se pone ni nombre ni firma de supervisión
             if (supEst === "SI") {
                 const area = document.querySelector('input[name="sup_area"]:checked').value;
                 document.getElementById('out-area-est').textContent = area === "ESTATAL" ? "X" : "";
@@ -2446,10 +2843,9 @@
                     pageEl.style.breakAfter = prevBreakCss;
                 }
 
-                const fileInput = document.getElementById('in-anexo-pdf');
-                if (fileInput.files.length > 0) {
-                    const anexoBytes = await fileInput.files[0].arrayBuffer();
-                    const anexoPdf = await PDFDocument.load(anexoBytes);
+                const anexoData = await obtenerBytesAnexoActual();
+                if (anexoData && anexoData.bytes && anexoData.bytes.byteLength > 0) {
+                    const anexoPdf = await PDFDocument.load(anexoData.bytes);
                     const copiedAnexo = await finalPdf.copyPages(anexoPdf, anexoPdf.getPageIndices());
                     copiedAnexo.forEach(p => finalPdf.addPage(p));
                 }
@@ -2508,7 +2904,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD1PwEnX9GDMXHokCTviMGtSexMW9hbF5w",
@@ -2529,6 +2925,36 @@
             } catch (e) {
                 console.warn("No se pudo leer catálogo MAC:", e);
                 return null;
+            }
+        };
+
+        window.guardarAvanceMACFirebase = async function(mac, payload) {
+            try {
+                await setDoc(doc(db, "avances_mac", mac), payload);
+                return true;
+            } catch (e) {
+                console.warn("No se pudo guardar avance en Firestore:", e);
+                return false;
+            }
+        };
+
+        window.leerAvanceMACFirebase = async function(mac) {
+            try {
+                const snap = await getDoc(doc(db, "avances_mac", mac));
+                return snap.exists() ? snap.data() : null;
+            } catch (e) {
+                console.warn("No se pudo leer avance de Firestore:", e);
+                return null;
+            }
+        };
+
+        window.borrarAvanceMACFirebase = async function(mac) {
+            try {
+                await deleteDoc(doc(db, "avances_mac", mac));
+                return true;
+            } catch (e) {
+                console.warn("No se pudo borrar avance de Firestore:", e);
+                return false;
             }
         };
 
