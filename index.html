@@ -6,6 +6,7 @@
     <title>Minuta de Mesa de Trabajo Semanal - MAC</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
             --ine-pink: #d5007f;
@@ -221,6 +222,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
         }
 
         .btn:disabled {
@@ -244,6 +246,18 @@
             font-size: 1rem;
             padding: 13px 22px;
             box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+        }
+        .btn-nube-rosa {
+            background: #f9a8d4;
+            color: #831843;
+            font-size: 1rem;
+            padding: 13px 22px;
+            border: 1px solid #f472b6;
+            box-shadow: 0 2px 6px rgba(244, 114, 182, 0.25);
+        }
+        .btn-nube-rosa:hover {
+            background: #f472b6;
+            color: #ffffff;
         }
 
         .actions-bar {
@@ -442,6 +456,44 @@
             margin-bottom: 0;
         }
 
+        .anexo-preview-banner {
+            background: #fdf2f8;
+            border: 1px solid #f472b6;
+            color: #831843;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 8.5pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .anexo-page-sheet {
+            align-items: center;
+            justify-content: center;
+        }
+
+        .anexo-page-sheet canvas {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            border: 0.75px solid #cbd5e1;
+            display: block;
+        }
+
+        .anexo-page-num {
+            width: 100%;
+            text-align: right;
+            font-size: 7.5pt;
+            color: #4b5563;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
         .sgc-header-table {
             width: 100%;
             border-collapse: collapse;
@@ -615,7 +667,7 @@
 
         @media print {
             body { background: white; }
-            .form-wrapper, .no-print, .no-export, .app-footer { display: none !important; }
+            .form-wrapper, .no-print, .no-export, .app-footer, #anexos-preview-section { display: none !important; }
             #document-container { display: block !important; margin: 0; width: 100%; }
             .sheet-page {
                 box-shadow: none;
@@ -880,7 +932,7 @@
                         <strong>Vocal Distrital:</strong> MSTRO. IVÁN CHAVEZ HIDALGO
                     </div>
                     <button type="button" class="btn btn-doc-preview" onclick="generarVistaPrevia()">
-                        Vista Previa del Documento
+                        Revisión de Documento
                     </button>
                 </div>
 
@@ -912,7 +964,7 @@
                     </div>
                 </div>
 
-                <div id="vb-estado-texto" class="vb-status" style="color:#b45309;">Pendiente de autorización (solo Vista Previa habilitada)</div>
+                <div id="vb-estado-texto" class="vb-status" style="color:#b45309;">Pendiente de autorización (solo Revisión de Documento habilitada)</div>
             </div>
         </div>
 
@@ -922,14 +974,38 @@
             <button type="button" class="btn btn-print" id="btn-imprimir-directo" onclick="imprimirDirecto()" disabled>Imprimir</button>
             <button type="button" class="btn btn-pdf" id="btn-guardar-firebase" disabled>Guardar y Descargar PDF</button>
             <button type="button" class="btn btn-clear" id="btn-limpiar" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
+            <a
+                id="btn-guardar-nube-050351"
+                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgD8iBlK5T8tQrqG9ThEzc2bAV-Kte0apVAfivsEVI6-BmQ?e=TNhY0J"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-nube-rosa"
+                style="display:none;"
+            >Guardar en la nube</a>
+            <a
+                id="btn-guardar-nube-050353"
+                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgB5udQzNq6RRZQ6R3UjhNUUAazLLDF0axdmAGeKHCxqZrk?e=AOmxB3"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-nube-rosa"
+                style="display:none;"
+            >Guardar en la nube</a>
+            <a
+                id="btn-guardar-nube-050354"
+                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgBLCuzZbE-yTpcedW7ZtMNjAZmKBTiIR_YMNwmmPc1mj6A?e=clBQYz"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-nube-rosa"
+                style="display:none;"
+            >Guardar en la nube</a>
         </div>
         <div id="status-msg" class="status-msg"></div>
     </div>
 
-    <!-- VISTA 2: 5 HOJAS TAMAÑO CARTA -->
+    <!-- VISTA 2: 5 HOJAS TAMAÑO CARTA + DOCUMENTOS ANEXOS -->
     <div id="document-container">
-        <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
-            <span>Vista previa de las 5 hojas tamaño carta</span>
+        <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="preview-header-label">Revisión de documento completo (Minuta + Anexos)</span>
             <div>
                 <button class="btn btn-print" id="btn-imprimir-preview" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()" disabled>Imprimir</button>
                 <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">Volver al Cuestionario</button>
@@ -1167,6 +1243,15 @@
                 Anexar el Reporte “SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS” y la documentación evidencia de cada uno de los Procesos Sustantivos
             </div>
         </div>
+
+        <!-- SECCIÓN DE REVISIÓN DE DOCUMENTOS ANEXOS (SOLO VISTA PREVIA / NO EXPORTA POR HTML2PDF) -->
+        <div id="anexos-preview-section" class="html2pdf__ignore">
+            <div id="anexos-preview-banner" class="anexo-preview-banner" style="display:none;">
+                <span id="anexos-preview-title">Documentos anexos en revisión</span>
+                <span id="anexos-preview-count"></span>
+            </div>
+            <div id="anexos-pages-container"></div>
+        </div>
     </div>
 
     <footer class="app-footer no-print">
@@ -1174,6 +1259,11 @@
     </footer>
 
     <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
         const BORRADOR_PREFIX = "minutas_mac_borrador_";
         const BORRADOR_ACTIVO_KEY = "minutas_mac_activo_v1";
         const EDITAR_KEY = "minutas_mac_editar_registro_v1";
@@ -1191,6 +1281,12 @@
             "050354": "RICARDO SOLAR SALAS"
         };
 
+        const BOTONES_NUBE_POR_MAC = {
+            "050351": "btn-guardar-nube-050351",
+            "050353": "btn-guardar-nube-050353",
+            "050354": "btn-guardar-nube-050354"
+        };
+
         const IMAGENES_FIRMAS_MAC = {
             "050351": "firmas_050351.png",
             "050353": "firmas_050353.png",
@@ -1203,6 +1299,17 @@
             "RICARDO SOLAR SALAS": "solar.png",
             "ARNOLDO MONTENEGRO GARZA": "arnoldo.png"
         };
+
+        function actualizarBotonNubePorMAC() {
+            const mac = getMacActual();
+            const idActivo = BOTONES_NUBE_POR_MAC[mac] || "";
+            Object.values(BOTONES_NUBE_POR_MAC).forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.style.display = btnId === idActivo ? "inline-flex" : "none";
+                }
+            });
+        }
 
         function normalizarNombreFirma(texto) {
             return (texto || "")
@@ -1253,6 +1360,7 @@
         let vbSolicitandoClave = false;
         let estatusMinutaActual = "EN PROGRESO";
         let ultimaActualizacionAvance = "";
+        let anexoRenderizadoFirma = "";
 
         function sincronizarBotonesAutorizacion() {
             const btnImprimir = document.getElementById("btn-imprimir-directo");
@@ -1262,6 +1370,7 @@
             if (btnImprimir) btnImprimir.disabled = !vbAutorizado;
             if (btnGuardar) btnGuardar.disabled = !vbAutorizado;
             if (btnImprimirPreview) btnImprimirPreview.disabled = !vbAutorizado;
+            actualizarBotonNubePorMAC();
         }
 
         function actualizarEstatusVisual(estatus, fechaIso = "") {
@@ -1330,7 +1439,7 @@
                 mostrarEstado(
                     "#dbeafe",
                     "#1e40af",
-                    `Minuta del <strong>MAC ${mac}</strong> marcada como <strong>TERMINADA</strong>. Ya puede revisarse en Vista Previa y autorizarse.`
+                    `Minuta del <strong>MAC ${mac}</strong> marcada como <strong>TERMINADA</strong>. Ya puede revisarse en Revisión de Documento y autorizarse.`
                 );
             } else {
                 mostrarEstado(
@@ -1379,7 +1488,7 @@
                     txt.textContent = "Escriba la contraseña y presione Confirmar";
                 } else {
                     txt.style.color = "#b45309";
-                    txt.textContent = "Pendiente de autorización (solo Vista Previa habilitada)";
+                    txt.textContent = "Pendiente de autorización (solo Revisión de Documento habilitada)";
                 }
             }
             sincronizarBotonesAutorizacion();
@@ -1567,6 +1676,8 @@
                     document.getElementById('in-mac-custom').value = "";
                 }
 
+                actualizarBotonNubePorMAC();
+
                 document.getElementById('in-fecha').value = d.fecha || "";
                 document.getElementById('in-num-minuta').value = d.numMinuta || "";
                 document.getElementById('in-nombre-minuta').value = d.nombreMinuta || "";
@@ -1670,6 +1781,7 @@
             actualizarEstatusVisual("EN PROGRESO", "");
             resetearInputPassword();
             actualizarEstadoVisualVB(false);
+            actualizarBotonNubePorMAC();
             registroEditandoId = null;
             actualizarBadgeEdicion();
             addAsistenciaRow("", "RM");
@@ -1709,10 +1821,12 @@
             const contAsistencia = document.getElementById('asistencia-rows');
             contAsistencia.innerHTML = "";
             addAsistenciaRow(rm, "RM");
+            actualizarBotonNubePorMAC();
             guardarBorradorLocal();
         }
 
         function onMacCustomInput() {
+            actualizarBotonNubePorMAC();
             const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
             if (customMac && cargarBorradorDeMac(customMac)) return;
             guardarBorradorLocal();
@@ -1721,6 +1835,8 @@
         async function cargarDatosMAC() {
             const mac = document.getElementById('in-mac').value;
             const boxOtro = document.getElementById('box-mac-otro');
+
+            actualizarBotonNubePorMAC();
 
             if (mac === "OTRO") {
                 boxOtro.style.display = "block";
@@ -1770,7 +1886,6 @@
                 limpiandoFormulario = false;
             }
 
-            // Fuerza siempre el responsable oficial del MAC al cambiar o regresar
             const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
             if (responsableOficial) {
                 document.getElementById('in-responsable').value = responsableOficial;
@@ -1780,6 +1895,7 @@
                 guardarBorradorLocal();
             }
 
+            actualizarBotonNubePorMAC();
             localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
         }
 
@@ -1899,6 +2015,85 @@
             document.getElementById('asistencia-rows').appendChild(div);
         }
 
+        function limpiarAnexosPreview() {
+            anexoRenderizadoFirma = "";
+            const banner = document.getElementById("anexos-preview-banner");
+            const container = document.getElementById("anexos-pages-container");
+            if (banner) banner.style.display = "none";
+            if (container) container.innerHTML = "";
+        }
+
+        async function renderizarAnexoEnVistaPrevia() {
+            const fileInput = document.getElementById("in-anexo-pdf");
+            const banner = document.getElementById("anexos-preview-banner");
+            const titleEl = document.getElementById("anexos-preview-title");
+            const countEl = document.getElementById("anexos-preview-count");
+            const container = document.getElementById("anexos-pages-container");
+
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                limpiarAnexosPreview();
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const firmaActual = `${file.name}_${file.size}_${file.lastModified}`;
+            if (anexoRenderizadoFirma === firmaActual && container.children.length > 0) {
+                banner.style.display = "flex";
+                return;
+            }
+
+            if (!window.pdfjsLib) {
+                banner.style.display = "flex";
+                titleEl.textContent = `Anexo: ${file.name}`;
+                countEl.textContent = "No se pudo cargar el visor de páginas PDF.";
+                container.innerHTML = "";
+                return;
+            }
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+                const pdfDoc = await loadingTask.promise;
+                const totalPages = pdfDoc.numPages;
+
+                container.innerHTML = "";
+                banner.style.display = "flex";
+                titleEl.textContent = `Documento Anexo: ${file.name}`;
+                countEl.textContent = `Páginas anexas: ${totalPages}`;
+
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    const page = await pdfDoc.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 1.5 });
+
+                    const sheet = document.createElement("div");
+                    sheet.className = "sheet-page anexo-page-sheet";
+
+                    const pageLabel = document.createElement("div");
+                    pageLabel.className = "anexo-page-num";
+                    pageLabel.textContent = `ANEXO — ${file.name} (Página ${pageNum} de ${totalPages})`;
+
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+
+                    sheet.appendChild(pageLabel);
+                    sheet.appendChild(canvas);
+                    container.appendChild(sheet);
+                }
+
+                anexoRenderizadoFirma = firmaActual;
+            } catch (err) {
+                console.error("Error al renderizar PDF anexo en vista previa:", err);
+                banner.style.display = "flex";
+                titleEl.textContent = `Anexo: ${file.name}`;
+                countEl.textContent = "Error al previsualizar el PDF adjunto (sí se unirá al descargar el PDF).";
+                container.innerHTML = "";
+            }
+        }
+
         function limpiarParaSiguienteMinuta() {
             const macActual = getMacActual();
             const confirmar = confirm("¿Desea limpiar todos los campos del cuestionario?");
@@ -1928,6 +2123,7 @@
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
                 document.getElementById('file-info').textContent = "";
+                limpiarAnexosPreview();
                 vbAutorizado = false;
                 vbSolicitandoClave = false;
                 estatusMinutaActual = "EN PROGRESO";
@@ -1935,6 +2131,7 @@
                 actualizarEstatusVisual("EN PROGRESO", "");
                 resetearInputPassword();
                 actualizarEstadoVisualVB(false);
+                actualizarBotonNubePorMAC();
 
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
                 document.querySelector('input[name="p2_estado"][value="NINGUNA"]').checked = true;
@@ -1972,6 +2169,7 @@
         document.getElementById('in-anexo-pdf').addEventListener('change', function(e) {
             const file = e.target.files[0];
             const info = document.getElementById('file-info');
+            limpiarAnexosPreview();
             info.textContent = file ? `Archivo adjunto: ${file.name}` : "";
         });
 
@@ -2134,12 +2332,13 @@
             }
         }
 
-        function generarVistaPrevia() {
+        async function generarVistaPrevia() {
             sincronizarBotonesAutorizacion();
-            mostrarEstado('#e0f2fe', '#075985', 'Preparando vista previa...');
+            mostrarEstado('#e0f2fe', '#075985', 'Preparando revisión de documento y anexos...');
             poblarPlantilla();
             document.getElementById('form-ui').style.display = 'none';
             document.getElementById('document-container').classList.add('show-preview');
+            await renderizarAnexoEnVistaPrevia();
             window.scrollTo(0, 0);
         }
 
@@ -2184,7 +2383,7 @@
             poblarPlantilla();
             const docContainer = document.getElementById('document-container');
             const wasHidden = !docContainer.classList.contains('show-preview');
-            const noExportEls = Array.from(document.querySelectorAll('.no-export'));
+            const noExportEls = Array.from(document.querySelectorAll('.no-export, #anexos-preview-section'));
 
             noExportEls.forEach(el => { el.dataset.prevDisplay = el.style.display; el.style.display = 'none'; });
 
@@ -2199,7 +2398,7 @@
 
             await esperarRenderizadoImagenes(docContainer);
 
-            const pages = Array.from(document.querySelectorAll('#document-container .sheet-page'));
+            const pages = Array.from(document.querySelectorAll('#document-container > .sheet-page'));
             const { PDFDocument } = PDFLib;
             const finalPdf = await PDFDocument.create();
 
