@@ -830,7 +830,7 @@
                 </div>
                 <div class="field-group" id="box-mac-otro" style="display:none;">
                     <label>Especifique Clave MAC:</label>
-                    <input type="text" id="in-mac-custom" placeholder="Ej. 050352" oninput="onMacCustomInput()">
+                    <input type="text" id="in-mac-custom" autocomplete="off" placeholder="Ej. 050352" oninput="onMacCustomInput()">
                 </div>
                 <div class="field-group">
                     <label>Fecha de la Minuta:</label>
@@ -845,7 +845,7 @@
             <div class="grid-3">
                 <div class="field-group">
                     <label>Nombre de la Minuta:</label>
-                    <input type="text" id="in-nombre-minuta" placeholder="Ej. SEMANA 202649">
+                    <input type="text" id="in-nombre-minuta" autocomplete="off" placeholder="Ej. SEMANA 202649">
                 </div>
                 <div class="field-group">
                     <label>Hora de Inicio:</label>
@@ -859,7 +859,7 @@
 
             <div class="field-group">
                 <label>Responsable de Módulo:</label>
-                <input type="text" id="in-responsable" class="text-upper" placeholder="Nombre del Responsable de Módulo">
+                <input type="text" id="in-responsable" class="text-upper" autocomplete="off" placeholder="Nombre del Responsable de Módulo">
             </div>
         </div>
 
@@ -917,17 +917,11 @@
             <div class="grid-2">
                 <div class="field-group">
                     <label>Padrón / Corte - Fecha de Actualización:</label>
-                    <input type="text" id="in-padron" class="text-upper">
+                    <input type="text" id="in-padron" class="text-upper" autocomplete="off" placeholder="Ej. CORTE - 09/12/2026">
                 </div>
                 <div class="field-group">
                     <label>SOGEC / Remesa - Fecha de Actualización:</label>
-                   <input
-        type="text"
-        id="in-sogec"
-        class="text-upper"
-        autocomplete="off"
-        placeholder="Ej. REMESA 202637 - 09/12/2026"
-    >
+                    <input type="text" id="in-sogec" class="text-upper" autocomplete="off" placeholder="Ej. REMESA 04 - 09/12/2026">
                 </div>
             </div>
         </div>
@@ -993,7 +987,7 @@
                 </div>
                 <div class="field-group">
                     <label>Nombre del Responsable de la Supervisión:</label>
-                    <input type="text" id="in-sup-nombre" class="text-upper" placeholder="Nombre completo de quien supervisó">
+                    <input type="text" id="in-sup-nombre" class="text-upper" autocomplete="off" placeholder="Nombre completo de quien supervisó">
                 </div>
             </div>
         </div>
@@ -1048,6 +1042,7 @@
                         <input
                             type="text"
                             id="in-anexo-respaldo-nube"
+                            autocomplete="off"
                             placeholder="Ej. respaldo_sistemas / 050351 / ANEXO_SEM49.pdf"
                         >
                     </div>
@@ -1468,6 +1463,7 @@
 
         let minutaGuardadaEnFirebase = false;
         let limpiandoFormulario = false;
+        let cargandoMacEnCurso = false;
         let registroEditandoId = null;
         let vbAutorizado = false;
         let vbSolicitandoClave = false;
@@ -2028,7 +2024,7 @@
         }
 
         function guardarBorradorLocal() {
-            if (limpiandoFormulario) return;
+            if (limpiandoFormulario || cargandoMacEnCurso) return;
             try {
                 const draft = recolectarEstadoCompletoFormulario();
                 if (anexoSincronizadoActual && anexoSincronizadoActual.base64) {
@@ -2037,12 +2033,13 @@
                     draft.anexoPdfSize = anexoSincronizadoActual.size || 0;
                 }
                 const macActual = draft.mac;
+                if (!macActual) return;
                 if (!tieneDatosRelevantes(draft)) {
                     localStorage.removeItem(claveBorradorPorMac(macActual));
                     return;
                 }
                 localStorage.setItem(claveBorradorPorMac(macActual), JSON.stringify(draft));
-                localStorage.setItem(BORRADOR_ACTIVO_KEY, macActual || "SIN_MAC");
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, macActual);
             } catch (e) {
                 console.warn("No se pudo guardar borrador local:", e);
             }
@@ -2366,7 +2363,7 @@
                         : (remoto || local);
 
                     if (elegido && tieneDatosRelevantes(elegido)) {
-                        aplicarDatosEnCampos(elegido, elegido.editId || null, remoto ? "Nube" : "Local");
+                        aplicarDatosEnCampos({ ...elegido, mac: macActivo }, elegido.editId || null, remoto ? "Nube" : "Local");
                         const respaldoTxt = elegido.anexoRespaldoNube ? ` • Respaldo pesado: <strong>${elegido.anexoRespaldoNube}</strong>` : "";
                         mostrarEstado(
                             "#d1fae5",
@@ -2412,8 +2409,8 @@
         function registrarCambiosFormulario() {
             const formEl = document.getElementById('form-ui');
             const onChange = (ev) => {
-                if (limpiandoFormulario) return;
-                if (ev && ev.target && ["in-vb-vocal", "in-vb-password"].includes(ev.target.id)) return;
+                if (limpiandoFormulario || cargandoMacEnCurso) return;
+                if (ev && ev.target && ["in-mac", "in-mac-custom", "in-vb-vocal", "in-vb-password"].includes(ev.target.id)) return;
                 minutaGuardadaEnFirebase = false;
                 guardarBorradorLocal();
             };
@@ -2459,7 +2456,7 @@
             const local = cargarBorradorLocalDeMac(customMac);
             const elegido = remoto || local;
             if (elegido && tieneDatosRelevantes(elegido)) {
-                aplicarDatosEnCampos(elegido, elegido.editId || null, remoto ? "Nube" : "Local");
+                aplicarDatosEnCampos({ ...elegido, mac: customMac, macSelect: "OTRO", macCustom: customMac }, elegido.editId || null, remoto ? "Nube" : "Local");
                 mostrarEstado("#d1fae5", "#065f46", `Avance cargado para <strong>MAC ${customMac}</strong>.`);
             } else {
                 mostrarEstado("#e0f2fe", "#075985", `Sin avance previo para <strong>MAC ${customMac}</strong>.`);
@@ -2471,89 +2468,36 @@
             const mac = document.getElementById('in-mac').value;
             const boxOtro = document.getElementById('box-mac-otro');
 
-            actualizarBotonNubePorMAC();
+            cargandoMacEnCurso = true;
+            try {
+                actualizarBotonNubePorMAC();
 
-            if (mac === "OTRO") {
-                boxOtro.style.display = "block";
-                const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
-                aplicarDatosMAC("OTRO", { responsable: "" });
-                actualizarEstatusVisual("EN PROGRESO", "");
-                if (customMac) await onMacCustomInput();
-                return;
-            }
-            boxOtro.style.display = "none";
-
-            if (!mac) {
-                anexoSincronizadoActual = null;
-                aplicarDatosMAC("", { responsable: "" });
-                actualizarEstatusVisual("EN PROGRESO", "");
-                localStorage.setItem(BORRADOR_ACTIVO_KEY, "SIN_MAC");
-                document.getElementById("status-msg").style.display = "none";
-                return;
-            }
-
-            mostrarCargandoEstado(`Paso 1/2: Conectando con la nube para <strong>MAC ${mac}</strong>...`);
-
-            const leerCatFn = await esperarFuncionFirebase("leerCatalogoMACFirebase", 3500);
-            const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 3500);
-
-            if (token !== tokenCargaMacActual) return;
-
-            let datosMac = { responsable: RESPONSABLES_MAC[mac] || "" };
-            if (leerCatFn) {
-                try {
-                    const remotoCat = await consultarConTimeout(leerCatFn(mac), 5000);
-                    if (remotoCat && remotoCat.responsable) {
-                        datosMac = remotoCat;
-                    }
-                } catch (e) {
-                    console.warn("Catálogo MAC no disponible:", e);
+                if (mac === "OTRO") {
+                    boxOtro.style.display = "block";
+                    const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
+                    aplicarDatosMAC("OTRO", { responsable: "" });
+                    actualizarEstatusVisual("EN PROGRESO", "");
+                    if (customMac) await onMacCustomInput();
+                    return;
                 }
-            }
+                boxOtro.style.display = "none";
 
-            if (token !== tokenCargaMacActual) return;
-            mostrarCargandoEstado(`Paso 2/2: Descargando avance y anexos de <strong>MAC ${mac}</strong>...`);
-
-            let avanceRemoto = null;
-            let errorRemoto = "";
-
-            if (!leerAvanceFn) {
-                errorRemoto = "El servicio de nube tardó en iniciar.";
-            } else {
-                try {
-                    avanceRemoto = await consultarConTimeout(leerAvanceFn(mac), 7000);
-                } catch (errConsulta) {
-                    errorRemoto = errConsulta?.message || "Error de conexión con Firestore";
-                    console.warn("Error o demora al leer avance remoto:", errConsulta);
+                if (!mac) {
+                    anexoSincronizadoActual = null;
+                    aplicarDatosMAC("", { responsable: "" });
+                    actualizarEstatusVisual("EN PROGRESO", "");
+                    localStorage.setItem(BORRADOR_ACTIVO_KEY, "SIN_MAC");
+                    document.getElementById("status-msg").style.display = "none";
+                    return;
                 }
-            }
 
-            if (token !== tokenCargaMacActual) return;
-
-            const avanceLocal = cargarBorradorLocalDeMac(mac);
-
-            const avanceElegido = avanceRemoto && avanceLocal
-                ? (new Date(avanceRemoto.actualizadoEn || 0) >= new Date(avanceLocal.actualizadoEn || 0) ? avanceRemoto : avanceLocal)
-                : (avanceRemoto || avanceLocal);
-
-            if (avanceElegido && tieneDatosRelevantes(avanceElegido)) {
-                aplicarDatosEnCampos(avanceElegido, avanceElegido.editId || null, avanceRemoto ? "Nube" : "Local");
-                if (MACS_PRINCIPALES.includes(mac)) {
-                    aplicarEstadoChipMac(mac, avanceElegido);
-                }
-                const anexoTxt = avanceElegido.anexoPdfNombre
-                    ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>`
-                    : (avanceElegido.anexoRespaldoNube ? ` • Respaldo nube: <strong>${avanceElegido.anexoRespaldoNube}</strong>` : "");
-                mostrarEstado(
-                    "#d1fae5",
-                    "#065f46",
-                    `Avance cargado de <strong>MAC ${mac}</strong> (Estado: <strong>${avanceElegido.estatus || "EN PROGRESO"}</strong>)${anexoTxt}.`
-                );
-            } else {
+                // Limpiar de inmediato los datos del MAC anterior antes de consultar la nube
                 limpiandoFormulario = true;
                 anexoSincronizadoActual = null;
                 registroEditandoId = null;
                 actualizarBadgeEdicion();
+                const respOficial = RESPONSABLES_MAC[mac] || "";
+                document.getElementById('in-responsable').value = respOficial;
                 document.getElementById('in-fecha').value = "";
                 document.getElementById('in-num-minuta').value = "";
                 document.getElementById('in-nombre-minuta').value = "";
@@ -2583,6 +2527,8 @@
                 ['p1-rows', 'p2-rows', 'p3-rows', 'p5-rows', 'dep-rows'].forEach(id => {
                     document.getElementById(id).innerHTML = '';
                 });
+                document.getElementById('asistencia-rows').innerHTML = "";
+                addAsistenciaRow(respOficial, "RM");
                 vbAutorizado = false;
                 vbSolicitandoClave = false;
                 resetearInputPassword();
@@ -2590,32 +2536,84 @@
                 actualizarEstatusVisual("EN PROGRESO", "");
                 limpiandoFormulario = false;
 
-                const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
-                document.getElementById('in-responsable').value = responsableOficial;
-                const contAsistencia = document.getElementById('asistencia-rows');
-                contAsistencia.innerHTML = "";
-                addAsistenciaRow(responsableOficial, "RM");
-                if (MACS_PRINCIPALES.includes(mac)) {
-                    aplicarEstadoChipMac(mac, null);
+                localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
+                mostrarCargandoEstado(`Paso 1/2: Conectando con la nube para <strong>MAC ${mac}</strong>...`);
+
+                const leerCatFn = await esperarFuncionFirebase("leerCatalogoMACFirebase", 3500);
+                const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 3500);
+                if (token !== tokenCargaMacActual) return;
+
+                let datosMac = { responsable: respOficial };
+                if (leerCatFn) {
+                    try {
+                        const remotoCat = await consultarConTimeout(leerCatFn(mac), 5000);
+                        if (remotoCat && remotoCat.responsable) datosMac = remotoCat;
+                    } catch (e) {
+                        console.warn("Catálogo MAC no disponible:", e);
+                    }
                 }
 
-                if (errorRemoto) {
+                if (token !== tokenCargaMacActual) return;
+                mostrarCargandoEstado(`Paso 2/2: Descargando avance y anexos de <strong>MAC ${mac}</strong>...`);
+
+                let avanceRemoto = null;
+                let errorRemoto = "";
+
+                if (!leerAvanceFn) {
+                    errorRemoto = "El servicio de nube tardó en iniciar.";
+                } else {
+                    try {
+                        avanceRemoto = await consultarConTimeout(leerAvanceFn(mac), 7000);
+                    } catch (errConsulta) {
+                        errorRemoto = errConsulta?.message || "Error de conexión con Firestore";
+                        console.warn("Error o demora al leer avance remoto:", errConsulta);
+                    }
+                }
+
+                if (token !== tokenCargaMacActual) return;
+
+                const avanceLocal = cargarBorradorLocalDeMac(mac);
+                const avanceElegido = avanceRemoto && avanceLocal
+                    ? (new Date(avanceRemoto.actualizadoEn || 0) >= new Date(avanceLocal.actualizadoEn || 0) ? avanceRemoto : avanceLocal)
+                    : (avanceRemoto || avanceLocal);
+
+                if (avanceElegido && tieneDatosRelevantes(avanceElegido)) {
+                    aplicarDatosEnCampos({ ...avanceElegido, mac }, avanceElegido.editId || null, avanceRemoto ? "Nube" : "Local");
+                    if (MACS_PRINCIPALES.includes(mac)) aplicarEstadoChipMac(mac, avanceElegido);
+                    const anexoTxt = avanceElegido.anexoPdfNombre
+                        ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>`
+                        : (avanceElegido.anexoRespaldoNube ? ` • Respaldo nube: <strong>${avanceElegido.anexoRespaldoNube}</strong>` : "");
                     mostrarEstado(
-                        "#fef3c7",
-                        "#92400e",
-                        `No se pudo verificar avance en la nube para <strong>MAC ${mac}</strong> (${errorRemoto}). Revise F12 → Consola si persiste.`
+                        "#d1fae5",
+                        "#065f46",
+                        `Avance cargado de <strong>MAC ${mac}</strong> (Estado: <strong>${avanceElegido.estatus || "EN PROGRESO"}</strong>)${anexoTxt}.`
                     );
                 } else {
-                    mostrarEstado(
-                        "#e0f2fe",
-                        "#075985",
-                        `Sin avance previo guardado en la nube para <strong>MAC ${mac}</strong> (Estado inicial: <strong>EN PROGRESO</strong>).`
-                    );
+                    const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
+                    document.getElementById('in-responsable').value = responsableOficial;
+                    document.getElementById('asistencia-rows').innerHTML = "";
+                    addAsistenciaRow(responsableOficial, "RM");
+                    if (MACS_PRINCIPALES.includes(mac)) aplicarEstadoChipMac(mac, null);
+
+                    if (errorRemoto) {
+                        mostrarEstado(
+                            "#fef3c7",
+                            "#92400e",
+                            `No se pudo verificar avance en la nube para <strong>MAC ${mac}</strong> (${errorRemoto}). Revise F12 → Consola si persiste.`
+                        );
+                    } else {
+                        mostrarEstado(
+                            "#e0f2fe",
+                            "#075985",
+                            `Sin avance previo guardado en la nube para <strong>MAC ${mac}</strong> (Estado inicial: <strong>EN PROGRESO</strong>).`
+                        );
+                    }
+                }
+            } finally {
+                if (token === tokenCargaMacActual) {
+                    cargandoMacEnCurso = false;
                 }
             }
-
-            actualizarBotonNubePorMAC();
-            localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
         }
 
         function toggleSection(id, show) {
