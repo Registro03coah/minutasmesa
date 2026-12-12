@@ -358,7 +358,7 @@
             text-align: center;
         }
 
-        /* ÁREA DE SUPERVISOR (SOLO LECTURA) */
+        /* ÁREA DE SUPERVISOR */
         #supervisor-panel {
             display: none;
         }
@@ -774,21 +774,21 @@
                 <p>Sistema de Gestión de la Calidad • Coahuila</p>
             </div>
             <div class="header-actions">
-                <button type="button" class="nav-link-btn" id="btn-toggle-supervisor" onclick="alternarVistaSupervisor()">Área de Supervisor (Solo Lectura)</button>
+                <button type="button" class="nav-link-btn" id="btn-toggle-supervisor" onclick="alternarVistaSupervisor()">Área de Supervisor</button>
                 <a href="buscador.html" class="nav-link-btn">Buscador y Registros MAC</a>
             </div>
         </div>
 
-        <!-- ÁREA DE SUPERVISOR (EXCLUSIVA DE CONSULTA, SIN ALTERAR REGISTROS) -->
+        <!-- ÁREA DE SUPERVISOR -->
         <div id="supervisor-panel" class="card">
             <h2 class="card-title">Área de Supervisor — Consulta de Avances por Módulo</h2>
             <div class="supervisor-banner">
                 <div>
-                    <strong>Modo de Consulta (Solo Lectura):</strong> Revise los avances reportados por cada módulo y abra su carpeta en la nube sin modificar ningún registro.
+                    <strong>Área de Supervisor:</strong> Revise los avances reportados por cada módulo y abra su carpeta en la nube.
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="btn btn-refresh-mac" onclick="cargarTableroSupervisor()">Actualizar Avances</button>
-                    <button type="button" class="btn btn-preview" style="padding:7px 13px; font-size:0.82rem;" onclick="alternarVistaSupervisor()">Volver a Captura</button>
+                    <button type="button" class="btn btn-preview" style="padding:7px 13px; font-size:0.82rem;" onclick="alternarVistaSupervisor()">Área de Módulos</button>
                 </div>
             </div>
             <div class="supervisor-grid" id="supervisor-cards-grid"></div>
@@ -1467,7 +1467,7 @@
         }
 
         /* =========================================
-           ÁREA DE SUPERVISOR (SOLO LECTURA)
+           ÁREA DE SUPERVISOR
            ========================================= */
         async function alternarVistaSupervisor() {
             modoSupervisorActivo = !modoSupervisorActivo;
@@ -1478,19 +1478,25 @@
             if (modoSupervisorActivo) {
                 supPanel.style.display = "block";
                 capPanel.style.display = "none";
-                btnSup.classList.add("active-mode");
+                if (btnSup) {
+                    btnSup.textContent = "Área de Módulos";
+                    btnSup.classList.add("active-mode");
+                }
                 await cargarTableroSupervisor();
             } else {
                 supPanel.style.display = "none";
                 capPanel.style.display = "block";
-                btnSup.classList.remove("active-mode");
+                if (btnSup) {
+                    btnSup.textContent = "Área de Supervisor";
+                    btnSup.classList.remove("active-mode");
+                }
             }
         }
 
         async function cargarTableroSupervisor() {
             const grid = document.getElementById("supervisor-cards-grid");
             if (grid) {
-                grid.innerHTML = `<div class="supervisor-mac-card"><span class="loading-inline"><span class="spinner-dot"></span><span>Consultando avances en solo lectura...</span></span></div>`;
+                grid.innerHTML = `<div class="supervisor-mac-card"><span class="loading-inline"><span class="spinner-dot"></span><span>Consultando avances...</span></span></div>`;
             }
             for (const mac of MACS_PRINCIPALES) {
                 avancesSupervisorCache[mac] = await obtenerAvanceCombinadoMac(mac);
@@ -2307,7 +2313,6 @@
                     return;
                 }
 
-                // Limpiar de inmediato los datos del MAC anterior antes de consultar la nube
                 limpiandoFormulario = true;
                 anexoSincronizadoActual = null;
                 registroEditandoId = null;
