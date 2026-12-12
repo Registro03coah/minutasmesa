@@ -27,7 +27,7 @@
         }
 
         .form-wrapper {
-            max-width: 920px;
+            max-width: 960px;
             margin: 25px auto;
             padding: 0 15px 40px 15px;
         }
@@ -58,6 +58,13 @@
             color: #e5e7eb;
         }
 
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
         .nav-link-btn {
             background: rgba(255,255,255,0.14);
             color: white;
@@ -67,10 +74,16 @@
             font-size: 0.85rem;
             font-weight: bold;
             border: 1px solid rgba(255,255,255,0.25);
+            cursor: pointer;
         }
 
         .nav-link-btn:hover {
             background: rgba(255,255,255,0.24);
+        }
+
+        .nav-link-btn.active-mode {
+            background: var(--ine-pink);
+            border-color: #f9a8d4;
         }
 
         .card {
@@ -95,7 +108,7 @@
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 
-        @media (max-width: 650px) {
+        @media (max-width: 720px) {
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
         }
 
@@ -110,7 +123,6 @@
         }
 
         input[type="text"],
-        input[type="password"],
         input[type="date"],
         input[type="time"],
         input[type="number"],
@@ -237,6 +249,12 @@
             border: 1px solid #10b981;
         }
 
+        .estatus-vacio {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+        }
+
         .dynamic-section {
             margin-top: 14px;
             padding: 14px;
@@ -277,18 +295,9 @@
         .btn-avance { background: #0f766e; color: white; }
         .btn-terminar { background: #1d4ed8; color: white; }
         .btn-refresh-mac { background: #4b5563; color: white; padding: 6px 10px; font-size: 0.78rem; }
-        .btn-respaldo-nube {
-            background: #7c3aed;
-            color: white;
-            padding: 8px 13px;
-            font-size: 0.82rem;
-            white-space: nowrap;
-        }
         .btn-remove { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.78rem; margin-top: 8px; }
         .btn-preview { background: #374151; color: white; font-size: 1rem; padding: 13px 22px; }
-        .btn-doc-preview { background: #2563eb; color: white; font-size: 0.85rem; padding: 8px 14px; }
         .btn-print { background: #059669; color: white; font-size: 1rem; padding: 13px 22px; }
-        .btn-pdf { background: var(--ine-pink); color: white; font-size: 1rem; padding: 13px 22px; }
         .btn-clear {
             background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
             color: white;
@@ -297,16 +306,40 @@
             box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
         }
         .btn-nube-rosa {
-            background: #f9a8d4;
-            color: #831843;
+            background: var(--ine-pink);
+            color: #ffffff;
             font-size: 1rem;
             padding: 13px 22px;
-            border: 1px solid #f472b6;
-            box-shadow: 0 2px 6px rgba(244, 114, 182, 0.25);
+            border: 1px solid #be185d;
+            box-shadow: 0 2px 6px rgba(213, 0, 127, 0.25);
         }
         .btn-nube-rosa:hover {
-            background: #f472b6;
+            background: #be185d;
+        }
+        .btn-carpeta-link {
+            background: #1e3a8a;
             color: #ffffff;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-ver-avance {
+            background: #0f766e;
+            color: #ffffff;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .actions-bar {
@@ -325,160 +358,91 @@
             text-align: center;
         }
 
-        .respaldo-pesado-box {
-            margin-top: 12px;
-            padding: 14px;
-            background: #f5f3ff;
-            border: 1px solid #c4b5fd;
-            border-left: 5px solid #7c3aed;
-            border-radius: 8px;
-            text-align: left;
+        /* ÁREA DE SUPERVISOR (SOLO LECTURA) */
+        #supervisor-panel {
+            display: none;
         }
 
-        .respaldo-pesado-head {
+        .supervisor-banner {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-left: 5px solid #1d4ed8;
+            color: #1e3a8a;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .respaldo-pesado-title {
-            font-size: 0.86rem;
-            font-weight: bold;
-            color: #5b21b6;
-        }
-
-        .respaldo-pesado-desc {
-            font-size: 0.8rem;
-            color: #374151;
-            margin: 0 0 10px 0;
-            line-height: 1.4;
-        }
-
-        .respaldo-pesado-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .respaldo-pesado-row input {
-            flex: 1;
-            min-width: 220px;
-            background: #ffffff;
-        }
-
-        .vb-box {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid var(--ine-pink);
-            border-radius: 8px;
-            padding: 16px;
-        }
-
-        .vb-top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-        }
-
-        .vb-check-label {
-            display: inline-flex;
-            align-items: center;
             gap: 10px;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
+        }
+
+        .supervisor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .supervisor-grid { grid-template-columns: 1fr; }
+        }
+
+        .supervisor-mac-card {
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 16px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .supervisor-mac-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 10px;
+        }
+
+        .supervisor-mac-code {
+            font-size: 1.05rem;
             font-weight: bold;
             color: #111827;
-            cursor: pointer;
         }
 
-        .vb-check-label input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--ine-pink);
-            cursor: pointer;
-        }
-
-        .vb-pass-panel {
-            margin-top: 12px;
-            padding: 12px;
-            background: #ffffff;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-        }
-
-        .vb-pass-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .vb-pass-input-wrap {
-            position: relative;
-            flex: 1;
-            min-width: 210px;
-        }
-
-        .vb-pass-input-wrap input {
-            padding-right: 68px;
-        }
-
-        .btn-toggle-pass {
-            position: absolute;
-            right: 6px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: #f3f4f6;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
+        .supervisor-meta {
+            font-size: 0.82rem;
             color: #374151;
-            cursor: pointer;
-            padding: 3px 8px;
+            line-height: 1.5;
+        }
+
+        .supervisor-meta p {
+            margin: 4px 0;
+        }
+
+        .supervisor-resumen-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 9px 10px;
             font-size: 0.78rem;
-            font-weight: bold;
+            color: #1f2937;
+            max-height: 92px;
+            overflow-y: auto;
+            white-space: pre-line;
         }
 
-        .btn-toggle-pass:hover {
-            color: var(--ine-pink);
-            border-color: var(--ine-pink);
-        }
-
-        .btn-validar-pass {
-            background: #1f2937;
-            color: white;
-            padding: 9px 14px;
-            border-radius: 6px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.86rem;
-        }
-
-        .btn-validar-pass:hover {
-            background: #111827;
-        }
-
-        .btn-cancelar-pass {
-            background: #e5e7eb;
-            color: #374151;
-            padding: 9px 12px;
-            border-radius: 6px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.84rem;
-        }
-
-        .vb-status {
-            margin-top: 10px;
-            font-size: 0.86rem;
-            font-weight: bold;
+        .supervisor-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e5e7eb;
         }
 
         .status-msg {
@@ -525,7 +489,7 @@
         }
 
         .app-footer {
-            max-width: 920px;
+            max-width: 960px;
             margin: 28px auto 18px auto;
             padding: 12px 16px;
             text-align: center;
@@ -809,355 +773,284 @@
                 <h1>Minuta de Mesa de Trabajo Semanal - MAC</h1>
                 <p>Sistema de Gestión de la Calidad • Coahuila</p>
             </div>
-            <a href="buscador.html" class="nav-link-btn">Buscador y Registros MAC</a>
-        </div>
-
-        <div id="edit-badge" class="edit-badge"></div>
-
-        <!-- DATOS GENERALES -->
-        <div class="card">
-            <h2 class="card-title">1. Datos Generales de la Reunión</h2>
-            <div class="grid-3">
-                <div class="field-group">
-                    <label>Seleccione el MAC:</label>
-                    <select id="in-mac" onchange="cargarDatosMAC()">
-                        <option value="">-- Seleccionar MAC --</option>
-                        <option value="050351">MAC 050351</option>
-                        <option value="050353">MAC 050353</option>
-                        <option value="050354">MAC 050354</option>
-                        <option value="OTRO">Otro MAC...</option>
-                    </select>
-                </div>
-                <div class="field-group" id="box-mac-otro" style="display:none;">
-                    <label>Especifique Clave MAC:</label>
-                    <input type="text" id="in-mac-custom" autocomplete="off" placeholder="Ej. 050352" oninput="onMacCustomInput()">
-                </div>
-                <div class="field-group">
-                    <label>Fecha de la Minuta:</label>
-                    <input type="date" id="in-fecha" onchange="actualizarSemana()">
-                </div>
-                <div class="field-group">
-                    <label>No. de Minuta:</label>
-                    <input type="number" id="in-num-minuta" placeholder="Ej. 49" oninput="actualizarSemana()">
-                </div>
-            </div>
-
-            <div class="grid-3">
-                <div class="field-group">
-                    <label>Nombre de la Minuta:</label>
-                    <input type="text" id="in-nombre-minuta" autocomplete="off" placeholder="Ej. SEMANA 202649">
-                </div>
-                <div class="field-group">
-                    <label>Hora de Inicio:</label>
-                    <input type="time" id="in-hora-inicio">
-                </div>
-                <div class="field-group">
-                    <label>Hora de Término:</label>
-                    <input type="time" id="in-hora-fin">
-                </div>
-            </div>
-
-            <div class="field-group">
-                <label>Responsable de Módulo:</label>
-                <input type="text" id="in-responsable" class="text-upper" autocomplete="off" placeholder="Nombre del Responsable de Módulo">
+            <div class="header-actions">
+                <button type="button" class="nav-link-btn" id="btn-toggle-supervisor" onclick="alternarVistaSupervisor()">Área de Supervisor (Solo Lectura)</button>
+                <a href="buscador.html" class="nav-link-btn">Buscador y Registros MAC</a>
             </div>
         </div>
 
-        <!-- ASUNTOS TRATADOS -->
-        <div class="card">
-            <h2 class="card-title">Asuntos Tratados</h2>
-            <div class="field-group" style="margin-bottom:0;">
-                <label for="in-asuntos-tratados">Escriba los asuntos tratados en la reunión:</label>
-                <textarea id="in-asuntos-tratados" class="text-upper textarea-asuntos" placeholder="Escriba aquí los asuntos tratados en la reunión..."></textarea>
-            </div>
-        </div>
-
-        <!-- PUNTO 1 -->
-        <div class="card">
-            <h2 class="card-title">1.- Incidencias Presentadas Durante la Semana</h2>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="p1_estado" value="NINGUNA" checked onchange="toggleSection('p1-box', false)"> NINGUNA</label>
-                <label class="radio-pill"><input type="radio" name="p1_estado" value="SI" onchange="toggleSection('p1-box', true)"> SÍ</label>
-            </div>
-            <div id="p1-box" class="dynamic-section" style="display:none;">
-                <div id="p1-rows"></div>
-                <button type="button" class="btn btn-add" onclick="addP1Row()">+ Agregar Incidencia</button>
-            </div>
-        </div>
-
-        <!-- PUNTO 2 -->
-        <div class="card">
-            <h2 class="card-title">2.- Actualizaciones del Sistema Efectuadas Durante la Semana</h2>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="p2_estado" value="NINGUNA" checked onchange="toggleSection('p2-box', false)"> NINGUNA</label>
-                <label class="radio-pill"><input type="radio" name="p2_estado" value="SI" onchange="toggleSection('p2-box', true)"> SÍ</label>
-            </div>
-            <div id="p2-box" class="dynamic-section" style="display:none;">
-                <div id="p2-rows"></div>
-                <button type="button" class="btn btn-add" onclick="addP2Row()">+ Agregar Actualización</button>
-            </div>
-        </div>
-
-        <!-- PUNTO 3 -->
-        <div class="card">
-            <h2 class="card-title">3.- Fallas en el Funcionamiento del Equipo de Cómputo y/o Periféricos</h2>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="p3_estado" value="NINGUNA" checked onchange="toggleSection('p3-box', false)"> NINGUNA</label>
-                <label class="radio-pill"><input type="radio" name="p3_estado" value="SI" onchange="toggleSection('p3-box', true)"> SÍ</label>
-            </div>
-            <div id="p3-box" class="dynamic-section" style="display:none;">
-                <div id="p3-rows"></div>
-                <button type="button" class="btn btn-add" onclick="addP3Row()">+ Agregar Falla</button>
-            </div>
-        </div>
-
-        <!-- PUNTO 4 -->
-        <div class="card">
-            <h2 class="card-title">4.- Padrón y SOGEC Actualizados</h2>
-            <div class="grid-2">
-                <div class="field-group">
-                    <label>Padrón / Corte - Fecha de Actualización:</label>
-                    <input type="text" id="in-padron" class="text-upper" autocomplete="off" placeholder="Ej. CORTE - 09/12/2026">
-                </div>
-                <div class="field-group">
-                    <label>SOGEC / Remesa - Fecha de Actualización:</label>
-                    <input type="text" id="in-sogec" class="text-upper" autocomplete="off" placeholder="Ej. REMESA 04 - 09/12/2026">
-                </div>
-            </div>
-        </div>
-
-        <!-- PUNTO 5 -->
-        <div class="card">
-            <h2 class="card-title">Cartografía — 5.- CIF-05 Generadas</h2>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="p5_estado" value="NO" checked onchange="toggleSection('p5-box', false)"> NO</label>
-                <label class="radio-pill"><input type="radio" name="p5_estado" value="SI" onchange="toggleSection('p5-box', true)"> SÍ</label>
-            </div>
-            <div id="p5-box" class="dynamic-section" style="display:none;">
-                <div id="p5-rows"></div>
-                <button type="button" class="btn btn-add" onclick="addP5Row()">+ Agregar CIF-05</button>
-            </div>
-        </div>
-
-        <!-- PUNTO 6 Y DEPURACIÓN -->
-        <div class="card">
-            <h2 class="card-title">6.- Ciudadano en Situación de Calle y Depuración</h2>
-            <label>¿Se atendió algún ciudadano en situación de calle?</label>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="p6_calle" value="NO" checked> NO</label>
-                <label class="radio-pill"><input type="radio" name="p6_calle" value="SI"> SÍ</label>
-            </div>
-            <hr style="border:0; border-top:1px solid #eee; margin:14px 0;">
-            <label>Depuración:</label>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="dep_estado" value="NO" checked onchange="toggleSection('dep-box', false)"> Sin movimientos</label>
-                <label class="radio-pill"><input type="radio" name="dep_estado" value="SI" onchange="toggleSection('dep-box', true)"> Capturar Depuración</label>
-            </div>
-            <div id="dep-box" class="dynamic-section" style="display:none;">
-                <div id="dep-rows"></div>
-                <button type="button" class="btn btn-add" onclick="addDepRow()">+ Agregar Fila Depuración</button>
-            </div>
-        </div>
-
-        <!-- SUPERVISIONES -->
-        <div class="card">
-            <h2 class="card-title">Supervisiones a Módulo Realizadas Durante la Semana</h2>
-            <div class="radio-group">
-                <label class="radio-pill"><input type="radio" name="sup_estado" value="NO" checked onchange="toggleSection('sup-box', false)"> NO</label>
-                <label class="radio-pill"><input type="radio" name="sup_estado" value="SI" onchange="toggleSection('sup-box', true)"> SÍ</label>
-            </div>
-            <div id="sup-box" class="dynamic-section" style="display:none;">
-                <div class="field-group">
-                    <label>Área que supervisó:</label>
-                    <div class="radio-group">
-                        <label class="radio-pill"><input type="radio" name="sup_area" value="ESTATAL" onchange="aplicarResponsableSupervision()"> Vocalía Estatal</label>
-                        <label class="radio-pill"><input type="radio" name="sup_area" value="DISTRITAL" onchange="aplicarResponsableSupervision()"> Vocalía Distrital</label>
-                        <label class="radio-pill"><input type="radio" name="sup_area" value="JEFA" checked onchange="aplicarResponsableSupervision()"> Jefa de Oficina</label>
-                    </div>
-                </div>
-                <div class="grid-2">
-                    <div class="field-group">
-                        <label>Incidencias observadas durante la supervisión:</label>
-                        <textarea id="in-sup-incidencias" class="text-upper"></textarea>
-                    </div>
-                    <div class="field-group">
-                        <label>Seguimiento:</label>
-                        <textarea id="in-sup-seguimiento" class="text-upper"></textarea>
-                    </div>
-                </div>
-                <div class="field-group">
-                    <label>Nombre del Responsable de la Supervisión:</label>
-                    <input type="text" id="in-sup-nombre" class="text-upper" autocomplete="off" placeholder="Nombre completo de quien supervisó">
-                </div>
-            </div>
-        </div>
-
-        <!-- PUNTO 7 -->
-        <div class="card">
-            <h2 class="card-title">7.- Compromisos Adoptados en la Mesa de Trabajo Semanal</h2>
-            <div class="grid-2">
-                <div class="field-group">
-                    <label>Compromiso / Acuerdo:</label>
-                    <textarea id="in-comp-1" class="text-upper"></textarea>
-                </div>
-                <div class="field-group">
-                    <label>Compromiso / Acuerdo:</label>
-                    <textarea id="in-comp-2" class="text-upper"></textarea>
-                </div>
-            </div>
-        </div>
-
-        <!-- CONTROL DE ASISTENCIA -->
-        <div class="card">
-            <h2 class="card-title">Control de Asistencia</h2>
-            <div id="asistencia-rows"></div>
-            <button type="button" class="btn btn-add" onclick="addAsistenciaRow()">+ Agregar Responsable</button>
-        </div>
-
-        <!-- ANEXAR REPORTE Y EVIDENCIAS + ESTADO DE CAPTURA DEL MAC -->
-        <div class="card">
-            <h2 class="card-title">Anexar Reporte y Evidencias</h2>
-            <p style="font-size:0.85rem; color:#4b5563;">
-                Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al documento final y sincronizarlo en la nube con su avance.
-            </p>
-            <div class="file-box">
-                <input type="file" id="in-anexo-pdf" accept="application/pdf">
-                <div id="file-info" style="margin-top:8px; font-size:0.85rem; color:#be185d; font-weight:bold;"></div>
-
-                <!-- RESPALDO EN CARPETA respaldo_sistemas PARA ANEXOS > 750 KB -->
-                <div id="box-respaldo-pesado" class="respaldo-pesado-box no-export">
-                    <div class="respaldo-pesado-head">
-                        <span class="respaldo-pesado-title" id="respaldo-pesado-titulo">Respaldo para anexos pesados (&gt; 750 KB) • Carpeta: respaldo_sistemas</span>
-                        <a
-                            href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgDVEohV0OGJRqXbjWAJJgiMAZey0tlFQQI2DTpOA-rLRQ8?e=ToF9OZ"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-respaldo-nube"
-                        >Abrir carpeta respaldo_sistemas</a>
-                    </div>
-                    <p class="respaldo-pesado-desc" id="respaldo-pesado-instruccion">
-                        Si el PDF supera <strong>750 KB</strong>, súbalo en <strong>respaldo_sistemas</strong> dentro de la carpeta del módulo correspondiente y anote aquí el nombre o ruta del archivo para consultarlo desde cualquier otro equipo:
-                    </p>
-                    <div class="respaldo-pesado-row">
-                        <input
-                            type="text"
-                            id="in-anexo-respaldo-nube"
-                            autocomplete="off"
-                            placeholder="Ej. respaldo_sistemas / 050351 / ANEXO_SEM49.pdf"
-                        >
-                    </div>
-                </div>
-            </div>
-
-            <div class="avance-bar" id="bloque-estado-captura-mac">
+        <!-- ÁREA DE SUPERVISOR (EXCLUSIVA DE CONSULTA, SIN ALTERAR REGISTROS) -->
+        <div id="supervisor-panel" class="card">
+            <h2 class="card-title">Área de Supervisor — Consulta de Avances por Módulo</h2>
+            <div class="supervisor-banner">
                 <div>
-                    <span style="font-size:0.85rem; font-weight:bold; color:#374151;">Estado de captura del MAC:</span>
-                    <span id="badge-estatus-minuta" class="estatus-pill estatus-progreso">EN PROGRESO</span>
-                    <div id="info-avance-guardado" style="font-size:0.78rem; color:#6b7280; margin-top:4px;"></div>
+                    <strong>Modo de Consulta (Solo Lectura):</strong> Revise los avances reportados por cada módulo y abra su carpeta en la nube sin modificar ningún registro.
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-avance" id="btn-guardar-avance" onclick="guardarAvanceMac()">Guardar Avance</button>
-                    <button type="button" class="btn btn-terminar" id="btn-marcar-terminada" onclick="marcarMinutaTerminada()">Marcar como Terminada</button>
-                </div>
-
-                <div class="mac-monitor-strip" id="mac-monitor-strip">
-                    <span style="font-size:0.78rem; font-weight:bold; color:#374151;">Avances en nube por MAC:</span>
-                    <button type="button" class="mac-chip-btn" id="chip-mac-050351" onclick="seleccionarYVerMac('050351')">
-                        <span class="mac-chip-dot" id="dot-mac-050351"></span>
-                        <span>050351</span>
-                        <small id="txt-mac-050351" style="color:#6b7280;">Sin avance</small>
-                    </button>
-                    <button type="button" class="mac-chip-btn" id="chip-mac-050353" onclick="seleccionarYVerMac('050353')">
-                        <span class="mac-chip-dot" id="dot-mac-050353"></span>
-                        <span>050353</span>
-                        <small id="txt-mac-050353" style="color:#6b7280;">Sin avance</small>
-                    </button>
-                    <button type="button" class="mac-chip-btn" id="chip-mac-050354" onclick="seleccionarYVerMac('050354')">
-                        <span class="mac-chip-dot" id="dot-mac-050354"></span>
-                        <span>050354</span>
-                        <small id="txt-mac-050354" style="color:#6b7280;">Sin avance</small>
-                    </button>
-                    <button type="button" class="btn btn-refresh-mac" onclick="refrescarEstatusTodosMacs()">Actualizar semáforo</button>
+                    <button type="button" class="btn btn-refresh-mac" onclick="cargarTableroSupervisor()">Actualizar Avances</button>
+                    <button type="button" class="btn btn-preview" style="padding:7px 13px; font-size:0.82rem;" onclick="alternarVistaSupervisor()">Volver a Captura</button>
                 </div>
             </div>
+            <div class="supervisor-grid" id="supervisor-cards-grid"></div>
         </div>
 
-        <!-- SECCIÓN Vo.Bo. (NO SE IMPRIME NI VA EN PDF): VISTO BUENO DEL VOCAL -->
-        <div class="card no-export">
-            <h2 class="card-title">Visto Bueno del Vocal del Registro</h2>
-            <div class="vb-box">
-                <div class="vb-top-row">
-                    <div style="font-size:0.88rem; color:#374151;">
-                        <strong>Vocal Distrital:</strong> MSTRO. IVÁN CHAVEZ HIDALGO
+        <!-- SECCIÓN DE CAPTURA DEL MÓDULO -->
+        <div id="captura-panel">
+            <div id="edit-badge" class="edit-badge"></div>
+
+            <!-- DATOS GENERALES -->
+            <div class="card">
+                <h2 class="card-title">1. Datos Generales de la Reunión</h2>
+                <div class="grid-3">
+                    <div class="field-group">
+                        <label>Seleccione el MAC:</label>
+                        <select id="in-mac" onchange="cargarDatosMAC()">
+                            <option value="">-- Seleccionar MAC --</option>
+                            <option value="050351">MAC 050351</option>
+                            <option value="050353">MAC 050353</option>
+                            <option value="050354">MAC 050354</option>
+                            <option value="OTRO">Otro MAC...</option>
+                        </select>
                     </div>
-                    <button type="button" class="btn btn-doc-preview" onclick="generarVistaPrevia()">
-                        Revisión de Documento
-                    </button>
+                    <div class="field-group" id="box-mac-otro" style="display:none;">
+                        <label>Especifique Clave MAC:</label>
+                        <input type="text" id="in-mac-custom" autocomplete="off" placeholder="Ej. 050352" oninput="onMacCustomInput()">
+                    </div>
+                    <div class="field-group">
+                        <label>Fecha de la Minuta:</label>
+                        <input type="date" id="in-fecha" onchange="actualizarSemana()">
+                    </div>
+                    <div class="field-group">
+                        <label>No. de Minuta:</label>
+                        <input type="number" id="in-num-minuta" placeholder="Ej. 49" oninput="actualizarSemana()">
+                    </div>
                 </div>
 
-                <label class="vb-check-label">
-                    <input type="checkbox" id="in-vb-vocal" onclick="manejarClickVistoBueno(event)">
-                    <span>Autorizo el documento para proceder a guardar</span>
-                </label>
+                <div class="grid-3">
+                    <div class="field-group">
+                        <label>Nombre de la Minuta:</label>
+                        <input type="text" id="in-nombre-minuta" autocomplete="off" placeholder="Ej. SEMANA 202649">
+                    </div>
+                    <div class="field-group">
+                        <label>Hora de Inicio:</label>
+                        <input type="time" id="in-hora-inicio">
+                    </div>
+                    <div class="field-group">
+                        <label>Hora de Término:</label>
+                        <input type="time" id="in-hora-fin">
+                    </div>
+                </div>
 
-                <div id="vb-pass-panel" class="vb-pass-panel" style="display:none;">
-                    <label for="in-vb-password" style="margin-bottom:6px;">Contraseña de autorización:</label>
-                    <div class="vb-pass-row">
-                        <div class="vb-pass-input-wrap">
-                            <input
-                                type="password"
-                                id="in-vb-password"
-                                autocomplete="off"
-                                placeholder="Escriba la contraseña"
-                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); validarPasswordVocal(); }"
-                            >
-                            <button
-                                type="button"
-                                class="btn-toggle-pass"
-                                id="btn-toggle-pass"
-                                onclick="alternarVistaPassword()"
-                            >Ver</button>
+                <div class="field-group">
+                    <label>Responsable de Módulo:</label>
+                    <input type="text" id="in-responsable" class="text-upper" autocomplete="off" placeholder="Nombre del Responsable de Módulo">
+                </div>
+            </div>
+
+            <!-- ASUNTOS TRATADOS -->
+            <div class="card">
+                <h2 class="card-title">Asuntos Tratados</h2>
+                <div class="field-group" style="margin-bottom:0;">
+                    <label for="in-asuntos-tratados">Escriba los asuntos tratados en la reunión:</label>
+                    <textarea id="in-asuntos-tratados" class="text-upper textarea-asuntos" placeholder="Escriba aquí los asuntos tratados en la reunión..."></textarea>
+                </div>
+            </div>
+
+            <!-- PUNTO 1 -->
+            <div class="card">
+                <h2 class="card-title">1.- Incidencias Presentadas Durante la Semana</h2>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="p1_estado" value="NINGUNA" checked onchange="toggleSection('p1-box', false)"> NINGUNA</label>
+                    <label class="radio-pill"><input type="radio" name="p1_estado" value="SI" onchange="toggleSection('p1-box', true)"> SÍ</label>
+                </div>
+                <div id="p1-box" class="dynamic-section" style="display:none;">
+                    <div id="p1-rows"></div>
+                    <button type="button" class="btn btn-add" onclick="addP1Row()">+ Agregar Incidencia</button>
+                </div>
+            </div>
+
+            <!-- PUNTO 2 -->
+            <div class="card">
+                <h2 class="card-title">2.- Actualizaciones del Sistema Efectuadas Durante la Semana</h2>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="p2_estado" value="NINGUNA" checked onchange="toggleSection('p2-box', false)"> NINGUNA</label>
+                    <label class="radio-pill"><input type="radio" name="p2_estado" value="SI" onchange="toggleSection('p2-box', true)"> SÍ</label>
+                </div>
+                <div id="p2-box" class="dynamic-section" style="display:none;">
+                    <div id="p2-rows"></div>
+                    <button type="button" class="btn btn-add" onclick="addP2Row()">+ Agregar Actualización</button>
+                </div>
+            </div>
+
+            <!-- PUNTO 3 -->
+            <div class="card">
+                <h2 class="card-title">3.- Fallas en el Funcionamiento del Equipo de Cómputo y/o Periféricos</h2>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="p3_estado" value="NINGUNA" checked onchange="toggleSection('p3-box', false)"> NINGUNA</label>
+                    <label class="radio-pill"><input type="radio" name="p3_estado" value="SI" onchange="toggleSection('p3-box', true)"> SÍ</label>
+                </div>
+                <div id="p3-box" class="dynamic-section" style="display:none;">
+                    <div id="p3-rows"></div>
+                    <button type="button" class="btn btn-add" onclick="addP3Row()">+ Agregar Falla</button>
+                </div>
+            </div>
+
+            <!-- PUNTO 4 -->
+            <div class="card">
+                <h2 class="card-title">4.- Padrón y SOGEC Actualizados</h2>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label>Padrón / Corte - Fecha de Actualización:</label>
+                        <input type="text" id="in-padron" class="text-upper" autocomplete="off" placeholder="Ej. CORTE - 09/12/2026">
+                    </div>
+                    <div class="field-group">
+                        <label>SOGEC / Remesa - Fecha de Actualización:</label>
+                        <input type="text" id="in-sogec" class="text-upper" autocomplete="off" placeholder="Ej. REMESA 04 - 09/12/2026">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PUNTO 5 -->
+            <div class="card">
+                <h2 class="card-title">Cartografía — 5.- CIF-05 Generadas</h2>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="p5_estado" value="NO" checked onchange="toggleSection('p5-box', false)"> NO</label>
+                    <label class="radio-pill"><input type="radio" name="p5_estado" value="SI" onchange="toggleSection('p5-box', true)"> SÍ</label>
+                </div>
+                <div id="p5-box" class="dynamic-section" style="display:none;">
+                    <div id="p5-rows"></div>
+                    <button type="button" class="btn btn-add" onclick="addP5Row()">+ Agregar CIF-05</button>
+                </div>
+            </div>
+
+            <!-- PUNTO 6 Y DEPURACIÓN -->
+            <div class="card">
+                <h2 class="card-title">6.- Ciudadano en Situación de Calle y Depuración</h2>
+                <label>¿Se atendió algún ciudadano en situación de calle?</label>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="p6_calle" value="NO" checked> NO</label>
+                    <label class="radio-pill"><input type="radio" name="p6_calle" value="SI"> SÍ</label>
+                </div>
+                <hr style="border:0; border-top:1px solid #eee; margin:14px 0;">
+                <label>Depuración:</label>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="dep_estado" value="NO" checked onchange="toggleSection('dep-box', false)"> Sin movimientos</label>
+                    <label class="radio-pill"><input type="radio" name="dep_estado" value="SI" onchange="toggleSection('dep-box', true)"> Capturar Depuración</label>
+                </div>
+                <div id="dep-box" class="dynamic-section" style="display:none;">
+                    <div id="dep-rows"></div>
+                    <button type="button" class="btn btn-add" onclick="addDepRow()">+ Agregar Fila Depuración</button>
+                </div>
+            </div>
+
+            <!-- SUPERVISIONES -->
+            <div class="card">
+                <h2 class="card-title">Supervisiones a Módulo Realizadas Durante la Semana</h2>
+                <div class="radio-group">
+                    <label class="radio-pill"><input type="radio" name="sup_estado" value="NO" checked onchange="toggleSection('sup-box', false)"> NO</label>
+                    <label class="radio-pill"><input type="radio" name="sup_estado" value="SI" onchange="toggleSection('sup-box', true)"> SÍ</label>
+                </div>
+                <div id="sup-box" class="dynamic-section" style="display:none;">
+                    <div class="field-group">
+                        <label>Área que supervisó:</label>
+                        <div class="radio-group">
+                            <label class="radio-pill"><input type="radio" name="sup_area" value="ESTATAL" onchange="aplicarResponsableSupervision()"> Vocalía Estatal</label>
+                            <label class="radio-pill"><input type="radio" name="sup_area" value="DISTRITAL" onchange="aplicarResponsableSupervision()"> Vocalía Distrital</label>
+                            <label class="radio-pill"><input type="radio" name="sup_area" value="JEFA" checked onchange="aplicarResponsableSupervision()"> Jefa de Oficina</label>
                         </div>
-                        <button type="button" class="btn-validar-pass" onclick="validarPasswordVocal()">Confirmar</button>
-                        <button type="button" class="btn-cancelar-pass" onclick="cancelarPanelPassword()">Cancelar</button>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field-group">
+                            <label>Incidencias observadas durante la supervisión:</label>
+                            <textarea id="in-sup-incidencias" class="text-upper"></textarea>
+                        </div>
+                        <div class="field-group">
+                            <label>Seguimiento:</label>
+                            <textarea id="in-sup-seguimiento" class="text-upper"></textarea>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label>Nombre del Responsable de la Supervisión:</label>
+                        <input type="text" id="in-sup-nombre" class="text-upper" autocomplete="off" placeholder="Nombre completo de quien supervisó">
                     </div>
                 </div>
+            </div>
 
-                <div id="vb-estado-texto" class="vb-status" style="color:#b45309;">Pendiente de autorización (solo Revisión de Documento habilitada)</div>
+            <!-- PUNTO 7 -->
+            <div class="card">
+                <h2 class="card-title">7.- Compromisos Adoptados en la Mesa de Trabajo Semanal</h2>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label>Compromiso / Acuerdo:</label>
+                        <textarea id="in-comp-1" class="text-upper"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Compromiso / Acuerdo:</label>
+                        <textarea id="in-comp-2" class="text-upper"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROL DE ASISTENCIA -->
+            <div class="card">
+                <h2 class="card-title">Control de Asistencia</h2>
+                <div id="asistencia-rows"></div>
+                <button type="button" class="btn btn-add" onclick="addAsistenciaRow()">+ Agregar Responsable</button>
+            </div>
+
+            <!-- ANEXAR REPORTE Y EVIDENCIAS + ESTADO DE CAPTURA DEL MAC -->
+            <div class="card">
+                <h2 class="card-title">Anexar Reporte y Evidencias</h2>
+                <p style="font-size:0.85rem; color:#4b5563;">
+                    Anexe el Reporte <strong>“SEGUIMIENTO SEMANAL A LOS PROCESOS SUSTANTIVOS”</strong> y evidencias en PDF para unirlo al documento final y sincronizarlo en la nube con su avance.
+                </p>
+                <div class="file-box">
+                    <input type="file" id="in-anexo-pdf" accept="application/pdf">
+                    <div id="file-info" style="margin-top:8px; font-size:0.85rem; color:#be185d; font-weight:bold;"></div>
+                </div>
+
+                <div class="avance-bar" id="bloque-estado-captura-mac">
+                    <div>
+                        <span style="font-size:0.85rem; font-weight:bold; color:#374151;">Estado de captura del MAC:</span>
+                        <span id="badge-estatus-minuta" class="estatus-pill estatus-progreso">EN PROGRESO</span>
+                        <div id="info-avance-guardado" style="font-size:0.78rem; color:#6b7280; margin-top:4px;"></div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-avance" id="btn-guardar-avance" onclick="guardarAvanceMac()">Guardar Avance</button>
+                        <button type="button" class="btn btn-terminar" id="btn-marcar-terminada" onclick="marcarMinutaTerminada()">Marcar como Terminada</button>
+                    </div>
+
+                    <div class="mac-monitor-strip" id="mac-monitor-strip">
+                        <span style="font-size:0.78rem; font-weight:bold; color:#374151;">Avances en nube por MAC:</span>
+                        <button type="button" class="mac-chip-btn" id="chip-mac-050351" onclick="seleccionarYVerMac('050351')">
+                            <span class="mac-chip-dot" id="dot-mac-050351"></span>
+                            <span>050351</span>
+                            <small id="txt-mac-050351" style="color:#6b7280;">Sin avance</small>
+                        </button>
+                        <button type="button" class="mac-chip-btn" id="chip-mac-050353" onclick="seleccionarYVerMac('050353')">
+                            <span class="mac-chip-dot" id="dot-mac-050353"></span>
+                            <span>050353</span>
+                            <small id="txt-mac-050353" style="color:#6b7280;">Sin avance</small>
+                        </button>
+                        <button type="button" class="mac-chip-btn" id="chip-mac-050354" onclick="seleccionarYVerMac('050354')">
+                            <span class="mac-chip-dot" id="dot-mac-050354"></span>
+                            <span>050354</span>
+                            <small id="txt-mac-050354" style="color:#6b7280;">Sin avance</small>
+                        </button>
+                        <button type="button" class="btn btn-refresh-mac" onclick="refrescarEstatusTodosMacs()">Actualizar semáforo</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES UNIFICADOS -->
+            <div class="actions-bar">
+                <button type="button" class="btn btn-preview" id="btn-vista-previa" onclick="generarVistaPrevia()">Vista Previa</button>
+                <button type="button" class="btn btn-print" id="btn-imprimir-directo" onclick="imprimirDirecto()">Imprimir</button>
+                <button type="button" class="btn btn-nube-rosa" id="btn-guardar-nube-unificado" onclick="guardarUnidoYEnNube()">Guardar en la nube</button>
+                <button type="button" class="btn btn-clear" id="btn-limpiar" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
             </div>
         </div>
 
-        <!-- BOTONES -->
-        <div class="actions-bar">
-            <button type="button" class="btn btn-preview" id="btn-vista-previa" onclick="generarVistaPrevia()">Vista Previa</button>
-            <button type="button" class="btn btn-print" id="btn-imprimir-directo" onclick="imprimirDirecto()" disabled>Imprimir</button>
-            <button type="button" class="btn btn-pdf" id="btn-guardar-firebase" disabled>Guardar y Descargar PDF</button>
-            <button type="button" class="btn btn-clear" id="btn-limpiar" onclick="limpiarParaSiguienteMinuta()">Limpiar</button>
-            <a
-                id="btn-guardar-nube-050351"
-                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgD8iBlK5T8tQrqG9ThEzc2bAV-Kte0apVAfivsEVI6-BmQ?e=TNhY0J"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-nube-rosa"
-                style="display:none;"
-            >Guardar en la nube</a>
-            <a
-                id="btn-guardar-nube-050353"
-                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgB5udQzNq6RRZQ6R3UjhNUUAazLLDF0axdmAGeKHCxqZrk?e=AOmxB3"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-nube-rosa"
-                style="display:none;"
-            >Guardar en la nube</a>
-            <a
-                id="btn-guardar-nube-050354"
-                href="https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgBLCuzZbE-yTpcedW7ZtMNjAZmKBTiIR_YMNwmmPc1mj6A?e=clBQYz"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-nube-rosa"
-                style="display:none;"
-            >Guardar en la nube</a>
-        </div>
         <div id="status-msg" class="status-msg"></div>
     </div>
 
@@ -1166,8 +1059,8 @@
         <div class="no-print" style="background:#1f2937; color:white; padding:10px 14px; margin-bottom:14px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span id="preview-header-label">Revisión de documento completo (Minuta + Anexos)</span>
             <div>
-                <button class="btn btn-print" id="btn-imprimir-preview" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()" disabled>Imprimir</button>
-                <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">Volver al Cuestionario</button>
+                <button class="btn btn-print" id="btn-imprimir-preview" style="padding:6px 12px; font-size:0.8rem;" onclick="window.print()">Imprimir</button>
+                <button class="btn btn-remove" style="margin:0; padding:6px 12px; font-size:0.8rem;" onclick="cerrarVistaPrevia()">Volver</button>
             </div>
         </div>
 
@@ -1403,7 +1296,7 @@
             </div>
         </div>
 
-        <!-- SECCIÓN DE REVISIÓN DE DOCUMENTOS ANEXOS (SOLO VISTA PREVIA / NO EXPORTA POR HTML2PDF) -->
+        <!-- SECCIÓN DE REVISIÓN DE DOCUMENTOS ANEXOS -->
         <div id="anexos-preview-section" class="html2pdf__ignore">
             <div id="anexos-preview-banner" class="anexo-preview-banner" style="display:none;">
                 <span id="anexos-preview-title">Documentos anexos en revisión</span>
@@ -1426,9 +1319,14 @@
         const BORRADOR_PREFIX = "minutas_mac_borrador_";
         const BORRADOR_ACTIVO_KEY = "minutas_mac_activo_v1";
         const EDITAR_KEY = "minutas_mac_editar_registro_v1";
-        const CLAVE_VB_VOCAL = "admin2026";
         const MAX_ANEXO_SYNC_BYTES = 750 * 1024;
         const MACS_PRINCIPALES = ["050351", "050353", "050354"];
+
+        const CARPETAS_NUBE_MAC = {
+            "050351": "https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgD8iBlK5T8tQrqG9ThEzc2bAV-Kte0apVAfivsEVI6-BmQ?e=TNhY0J",
+            "050353": "https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgB5udQzNq6RRZQ6R3UjhNUUAazLLDF0axdmAGeKHCxqZrk?e=AOmxB3",
+            "050354": "https://inemexico-my.sharepoint.com/:f:/g/personal/ivan_chavez_ine_mx/IgBLCuzZbE-yTpcedW7ZtMNjAZmKBTiIR_YMNwmmPc1mj6A?e=clBQYz"
+        };
 
         const CARGOS_SUPERVISION = {
             ESTATAL: "",
@@ -1440,12 +1338,6 @@
             "050351": "NOE APOLINAR LINARES GONZALEZ",
             "050353": "ARNOLDO MONTENEGRO GARZA",
             "050354": "RICARDO SOLAR SALAS"
-        };
-
-        const BOTONES_NUBE_POR_MAC = {
-            "050351": "btn-guardar-nube-050351",
-            "050353": "btn-guardar-nube-050353",
-            "050354": "btn-guardar-nube-050354"
         };
 
         const IMAGENES_FIRMAS_MAC = {
@@ -1465,13 +1357,13 @@
         let limpiandoFormulario = false;
         let cargandoMacEnCurso = false;
         let registroEditandoId = null;
-        let vbAutorizado = false;
-        let vbSolicitandoClave = false;
         let estatusMinutaActual = "EN PROGRESO";
         let ultimaActualizacionAvance = "";
         let anexoRenderizadoFirma = "";
         let anexoSincronizadoActual = null;
         let tokenCargaMacActual = 0;
+        let modoSupervisorActivo = false;
+        let avancesSupervisorCache = {};
 
         async function esperarFuncionFirebase(nombreFn, maxEsperaMs = 3500) {
             const inicio = Date.now();
@@ -1491,19 +1383,16 @@
             ]);
         }
 
-        function actualizarTextoCarpetaRespaldo() {
+        function actualizarBotonNubePorMAC() {
             const mac = getMacActual();
-            const instr = document.getElementById("respaldo-pesado-instruccion");
-            const inputResp = document.getElementById("in-anexo-respaldo-nube");
-            if (instr) {
-                const subcarpetaTxt = mac ? `respaldo_sistemas / ${mac}` : "respaldo_sistemas / [Número de Módulo]";
-                instr.innerHTML = `Si el PDF supera <strong>750 KB</strong>, súbalo en <strong>${subcarpetaTxt}</strong> y anote aquí el nombre del archivo para consultarlo desde cualquier otro equipo:`;
+            const btn = document.getElementById("btn-guardar-nube-unificado");
+            if (!btn) return;
+            if (mac && CARPETAS_NUBE_MAC[mac]) {
+                btn.textContent = `Guardar y Abrir Nube (${mac})`;
+            } else {
+                btn.textContent = "Guardar en la nube";
             }
-            if (inputResp && !inputResp.value) {
-                inputResp.placeholder = mac
-                    ? `Ej. respaldo_sistemas / ${mac} / ANEXO_SEM49.pdf`
-                    : "Ej. respaldo_sistemas / 050351 / ANEXO_SEM49.pdf";
-            }
+            actualizarResalteChipsMac();
         }
 
         function actualizarResalteChipsMac() {
@@ -1528,7 +1417,7 @@
                 return;
             }
 
-            const tieneAnexo = Boolean(data.anexoPdfNombre || (data.anexoRespaldoNube && data.anexoRespaldoNube.trim()));
+            const tieneAnexo = Boolean(data.anexoPdfNombre || data.anexoPdfBase64);
             if (data.estatus === "TERMINADA") {
                 dot.classList.add("terminada");
                 txt.textContent = tieneAnexo ? "Terminada + Anexo" : "Terminada";
@@ -1540,24 +1429,33 @@
             }
         }
 
-        async function refrescarEstatusTodosMacs() {
+        async function obtenerAvanceCombinadoMac(mac) {
             const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 2500);
-            for (const mac of MACS_PRINCIPALES) {
-                let remoto = null;
-                if (leerAvanceFn) {
-                    try {
-                        remoto = await consultarConTimeout(leerAvanceFn(mac), 5000);
-                    } catch (e) {
-                        console.warn(`No se pudo consultar semáforo de MAC ${mac}:`, e);
-                    }
+            let remoto = null;
+            if (leerAvanceFn) {
+                try {
+                    remoto = await consultarConTimeout(leerAvanceFn(mac), 5000);
+                } catch (e) {
+                    console.warn(`Error al consultar MAC ${mac}:`, e);
                 }
-                const local = cargarBorradorLocalDeMac(mac);
-                const elegido = remoto && local
-                    ? (new Date(remoto.actualizadoEn || 0) >= new Date(local.actualizadoEn || 0) ? remoto : local)
-                    : (remoto || local);
+            }
+            const local = cargarBorradorLocalDeMac(mac);
+            const elegido = remoto && local
+                ? (new Date(remoto.actualizadoEn || 0) >= new Date(local.actualizadoEn || 0) ? remoto : local)
+                : (remoto || local);
+            return elegido || null;
+        }
+
+        async function refrescarEstatusTodosMacs() {
+            for (const mac of MACS_PRINCIPALES) {
+                const elegido = await obtenerAvanceCombinadoMac(mac);
+                avancesSupervisorCache[mac] = elegido;
                 aplicarEstadoChipMac(mac, elegido);
             }
             actualizarResalteChipsMac();
+            if (modoSupervisorActivo) {
+                renderizarTarjetasSupervisor();
+            }
         }
 
         async function seleccionarYVerMac(mac) {
@@ -1568,17 +1466,100 @@
             await cargarDatosMAC();
         }
 
-        function actualizarBotonNubePorMAC() {
-            const mac = getMacActual();
-            const idActivo = BOTONES_NUBE_POR_MAC[mac] || "";
-            Object.values(BOTONES_NUBE_POR_MAC).forEach(btnId => {
-                const btn = document.getElementById(btnId);
-                if (btn) {
-                    btn.style.display = btnId === idActivo ? "inline-flex" : "none";
+        /* =========================================
+           ÁREA DE SUPERVISOR (SOLO LECTURA)
+           ========================================= */
+        async function alternarVistaSupervisor() {
+            modoSupervisorActivo = !modoSupervisorActivo;
+            const supPanel = document.getElementById("supervisor-panel");
+            const capPanel = document.getElementById("captura-panel");
+            const btnSup = document.getElementById("btn-toggle-supervisor");
+
+            if (modoSupervisorActivo) {
+                supPanel.style.display = "block";
+                capPanel.style.display = "none";
+                btnSup.classList.add("active-mode");
+                await cargarTableroSupervisor();
+            } else {
+                supPanel.style.display = "none";
+                capPanel.style.display = "block";
+                btnSup.classList.remove("active-mode");
+            }
+        }
+
+        async function cargarTableroSupervisor() {
+            const grid = document.getElementById("supervisor-cards-grid");
+            if (grid) {
+                grid.innerHTML = `<div class="supervisor-mac-card"><span class="loading-inline"><span class="spinner-dot"></span><span>Consultando avances en solo lectura...</span></span></div>`;
+            }
+            for (const mac of MACS_PRINCIPALES) {
+                avancesSupervisorCache[mac] = await obtenerAvanceCombinadoMac(mac);
+                aplicarEstadoChipMac(mac, avancesSupervisorCache[mac]);
+            }
+            renderizarTarjetasSupervisor();
+        }
+
+        function renderizarTarjetasSupervisor() {
+            const grid = document.getElementById("supervisor-cards-grid");
+            if (!grid) return;
+
+            grid.innerHTML = MACS_PRINCIPALES.map(mac => {
+                const d = avancesSupervisorCache[mac];
+                const resp = RESPONSABLES_MAC[mac] || (d && d.responsable) || "SIN ASIGNAR";
+                const urlCarpeta = CARPETAS_NUBE_MAC[mac] || "#";
+                const tieneDatos = d && tieneDatosRelevantes(d);
+
+                let badgeHtml = `<span class="estatus-pill estatus-vacio">SIN AVANCE</span>`;
+                if (tieneDatos) {
+                    badgeHtml = d.estatus === "TERMINADA"
+                        ? `<span class="estatus-pill estatus-terminada">TERMINADA</span>`
+                        : `<span class="estatus-pill estatus-progreso">EN PROGRESO</span>`;
                 }
-            });
-            actualizarResalteChipsMac();
-            actualizarTextoCarpetaRespaldo();
+
+                const fechaMinuta = d && d.fecha ? formatearFechaMX(d.fecha) : "Sin fecha";
+                const numMinuta = d && d.numMinuta ? `#${d.numMinuta}` : "—";
+                const semanaTxt = d && d.nombreMinuta ? d.nombreMinuta : "—";
+                const actualizadoTxt = d && d.actualizadoEn && !isNaN(new Date(d.actualizadoEn).getTime())
+                    ? new Date(d.actualizadoEn).toLocaleString("es-MX")
+                    : "Sin registro reciente";
+                const anexoTxt = d && d.anexoPdfNombre ? d.anexoPdfNombre : "Sin PDF anexo";
+                const resumenAsuntos = d && d.asuntosTratados && d.asuntosTratados.trim()
+                    ? d.asuntosTratados.trim()
+                    : "Sin asuntos capturados todavía.";
+
+                return `
+                    <div class="supervisor-mac-card">
+                        <div>
+                            <div class="supervisor-mac-top">
+                                <span class="supervisor-mac-code">MAC ${mac}</span>
+                                ${badgeHtml}
+                            </div>
+                            <div class="supervisor-meta" style="margin-top:10px;">
+                                <p><strong>Responsable:</strong> ${resp}</p>
+                                <p><strong>Minuta:</strong> ${numMinuta} • <strong>Semana:</strong> ${semanaTxt}</p>
+                                <p><strong>Fecha reunión:</strong> ${fechaMinuta}</p>
+                                <p><strong>Anexo:</strong> ${anexoTxt}</p>
+                                <p><strong>Actualizado:</strong> ${actualizadoTxt}</p>
+                            </div>
+                            <div class="supervisor-resumen-box" style="margin-top:8px;">${resumenAsuntos}</div>
+                        </div>
+                        <div class="supervisor-card-actions">
+                            <button type="button" class="btn-ver-avance" onclick="verAvanceSupervisorSoloLectura('${mac}')">Ver Minuta y Anexo</button>
+                            <a href="${urlCarpeta}" target="_blank" rel="noopener noreferrer" class="btn-carpeta-link">Carpeta Nube ${mac}</a>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function verAvanceSupervisorSoloLectura(mac) {
+            const d = avancesSupervisorCache[mac] || await obtenerAvanceCombinadoMac(mac);
+            if (!d || !tieneDatosRelevantes(d)) {
+                mostrarEstado("#fef3c7", "#92400e", `El <strong>MAC ${mac}</strong> no tiene avances capturados para revisar.`);
+                return;
+            }
+            aplicarDatosEnCampos({ ...d, mac }, null, "Consulta Supervisor");
+            await generarVistaPrevia();
         }
 
         function normalizarNombreFirma(texto) {
@@ -1623,17 +1604,6 @@
             imgEl.src = ruta;
         }
 
-        function sincronizarBotonesAutorizacion() {
-            const btnImprimir = document.getElementById("btn-imprimir-directo");
-            const btnGuardar = document.getElementById("btn-guardar-firebase");
-            const btnImprimirPreview = document.getElementById("btn-imprimir-preview");
-
-            if (btnImprimir) btnImprimir.disabled = !vbAutorizado;
-            if (btnGuardar) btnGuardar.disabled = !vbAutorizado;
-            if (btnImprimirPreview) btnImprimirPreview.disabled = !vbAutorizado;
-            actualizarBotonNubePorMAC();
-        }
-
         function actualizarEstatusVisual(estatus, fechaIso = "", origenTxt = "") {
             estatusMinutaActual = estatus === "TERMINADA" ? "TERMINADA" : "EN PROGRESO";
             if (fechaIso) ultimaActualizacionAvance = fechaIso;
@@ -1665,7 +1635,7 @@
                     const sufijo = origenTxt ? ` • ${origenTxt}` : "";
                     info.textContent = horaTxt ? `Último avance guardado: ${horaTxt}${sufijo}` : "";
                 } else {
-                    info.textContent = "El avance y los anexos se sincronizan en la nube por MAC para revisión del supervisor.";
+                    info.textContent = "El avance y los anexos se sincronizan en la nube por MAC.";
                 }
             }
         }
@@ -1679,101 +1649,6 @@
 
         function claveBorradorPorMac(mac) {
             return `${BORRADOR_PREFIX}${mac || "SIN_MAC"}`;
-        }
-
-        function resetearInputPassword() {
-            const inputPass = document.getElementById("in-vb-password");
-            const btnToggle = document.getElementById("btn-toggle-pass");
-            if (inputPass) {
-                inputPass.value = "";
-                inputPass.type = "password";
-            }
-            if (btnToggle) btnToggle.textContent = "Ver";
-        }
-
-        function actualizarEstadoVisualVB(enfocarCampo = false) {
-            const chk = document.getElementById("in-vb-vocal");
-            const panel = document.getElementById("vb-pass-panel");
-            const txt = document.getElementById("vb-estado-texto");
-
-            if (chk) chk.checked = vbAutorizado;
-            if (panel) panel.style.display = (!vbAutorizado && vbSolicitandoClave) ? "block" : "none";
-
-            if (txt) {
-                if (vbAutorizado) {
-                    txt.style.color = "#065f46";
-                    txt.textContent = "Autorizado por MSTRO. IVÁN CHAVEZ HIDALGO";
-                } else if (vbSolicitandoClave) {
-                    txt.style.color = "#b45309";
-                    txt.textContent = "Escriba la contraseña y presione Confirmar";
-                } else {
-                    txt.style.color = "#b45309";
-                    txt.textContent = "Pendiente de autorización (solo Revisión de Documento habilitada)";
-                }
-            }
-            sincronizarBotonesAutorizacion();
-
-            if (enfocarCampo && !vbAutorizado && vbSolicitandoClave) {
-                setTimeout(() => {
-                    const inputPass = document.getElementById("in-vb-password");
-                    if (inputPass) inputPass.focus();
-                }, 0);
-            }
-        }
-
-        function alternarVistaPassword() {
-            const inputPass = document.getElementById("in-vb-password");
-            const btnToggle = document.getElementById("btn-toggle-pass");
-            if (!inputPass || !btnToggle) return;
-            const esOculta = inputPass.type === "password";
-            inputPass.type = esOculta ? "text" : "password";
-            btnToggle.textContent = esOculta ? "Ocultar" : "Ver";
-        }
-
-        function manejarClickVistoBueno(ev) {
-            if (ev) ev.preventDefault();
-            if (limpiandoFormulario) return;
-
-            if (vbAutorizado) {
-                vbAutorizado = false;
-                vbSolicitandoClave = false;
-                resetearInputPassword();
-                actualizarEstadoVisualVB(false);
-                guardarBorradorLocal();
-                return;
-            }
-
-            vbSolicitandoClave = !vbSolicitandoClave;
-            resetearInputPassword();
-            actualizarEstadoVisualVB(vbSolicitandoClave);
-        }
-
-        function cancelarPanelPassword() {
-            vbAutorizado = false;
-            vbSolicitandoClave = false;
-            resetearInputPassword();
-            actualizarEstadoVisualVB(false);
-        }
-
-        function validarPasswordVocal() {
-            const inputPass = document.getElementById("in-vb-password");
-            const clave = inputPass ? inputPass.value : "";
-            if (clave === CLAVE_VB_VOCAL) {
-                vbAutorizado = true;
-                vbSolicitandoClave = false;
-                resetearInputPassword();
-                actualizarEstadoVisualVB(false);
-                guardarBorradorLocal();
-            } else {
-                vbAutorizado = false;
-                vbSolicitandoClave = true;
-                actualizarEstadoVisualVB(false);
-                alert("Contraseña incorrecta.");
-                if (inputPass) {
-                    inputPass.value = "";
-                    inputPass.focus();
-                }
-            }
         }
 
         function aplicarResponsableSupervision() {
@@ -1988,8 +1863,6 @@
                 supNombre: document.getElementById('in-sup-nombre').value,
                 comp1: document.getElementById('in-comp-1').value,
                 comp2: document.getElementById('in-comp-2').value,
-                anexoRespaldoNube: (document.getElementById('in-anexo-respaldo-nube')?.value || "").trim(),
-                vbVocal: Boolean(vbAutorizado),
                 estatus: estatusMinutaActual,
                 actualizadoEn: ultimaActualizacionAvance || new Date().toISOString(),
                 asistencia
@@ -2010,10 +1883,8 @@
                 d.supSeg ||
                 d.comp1 ||
                 d.comp2 ||
-                d.vbVocal ||
                 d.estatus === "TERMINADA" ||
                 d.anexoPdfBase64 ||
-                (typeof d.anexoRespaldoNube === "string" && d.anexoRespaldoNube.trim() !== "") ||
                 (Array.isArray(d.p1Rows) && d.p1Rows.length > 0) ||
                 (Array.isArray(d.p2Rows) && d.p2Rows.length > 0) ||
                 (Array.isArray(d.p3Rows) && d.p3Rows.length > 0) ||
@@ -2024,7 +1895,7 @@
         }
 
         function guardarBorradorLocal() {
-            if (limpiandoFormulario || cargandoMacEnCurso) return;
+            if (limpiandoFormulario || cargandoMacEnCurso || modoSupervisorActivo) return;
             try {
                 const draft = recolectarEstadoCompletoFormulario();
                 if (anexoSincronizadoActual && anexoSincronizadoActual.base64) {
@@ -2055,12 +1926,6 @@
             mostrarCargandoEstado(`Preparando y guardando avance de <strong>MAC ${mac}</strong>...`);
 
             const anexoPrep = await prepararAnexoParaSincronizar();
-            const respaldoInput = document.getElementById("in-anexo-respaldo-nube");
-
-            if (anexoPrep.excedeLimite && respaldoInput && !respaldoInput.value.trim()) {
-                respaldoInput.value = `respaldo_sistemas / ${mac} / ${anexoPrep.nombre}`;
-            }
-
             ultimaActualizacionAvance = new Date().toISOString();
             actualizarEstatusVisual(estatusMinutaActual, ultimaActualizacionAvance, "Nube y local");
 
@@ -2082,6 +1947,7 @@
                 console.warn("Borrador local excede cuota:", e);
             }
 
+            avancesSupervisorCache[mac] = payloadAvance;
             if (MACS_PRINCIPALES.includes(mac)) {
                 aplicarEstadoChipMac(mac, payloadAvance);
             }
@@ -2091,22 +1957,14 @@
                 try {
                     const ok = await consultarConTimeout(guardarFn(mac, payloadAvance), 7000);
                     if (ok) {
-                        if (anexoPrep.excedeLimite) {
-                            mostrarEstado(
-                                "#fef3c7",
-                                "#92400e",
-                                `Avance sincronizado para <strong>MAC ${mac}</strong>. Como <strong>${anexoPrep.nombre}</strong> pesa <strong>${anexoPrep.tamanoKb} KB</strong> (&gt;750 KB), súbalo en <strong>respaldo_sistemas / ${mac}</strong> usando el botón morado de arriba.`
-                            );
-                        } else {
-                            const txtAnexo = payloadAvance.anexoPdfNombre
-                                ? ` con anexo <strong>${payloadAvance.anexoPdfNombre}</strong>`
-                                : (payloadAvance.anexoRespaldoNube ? ` (Respaldo en nube: <strong>${payloadAvance.anexoRespaldoNube}</strong>)` : "");
-                            mostrarEstado(
-                                "#d1fae5",
-                                "#065f46",
-                                `Avance sincronizado en la nube para <strong>MAC ${mac}</strong>${txtAnexo} (Estado: <strong>${estatusMinutaActual}</strong>). Ya puede revisarse desde otra máquina.`
-                            );
-                        }
+                        const txtAnexo = payloadAvance.anexoPdfNombre
+                            ? ` con anexo <strong>${payloadAvance.anexoPdfNombre}</strong>`
+                            : "";
+                        mostrarEstado(
+                            "#d1fae5",
+                            "#065f46",
+                            `Avance sincronizado en la nube para <strong>MAC ${mac}</strong>${txtAnexo} (Estado: <strong>${estatusMinutaActual}</strong>).`
+                        );
                         return;
                     }
                 } catch (errSave) {
@@ -2270,16 +2128,6 @@
                 document.getElementById('in-comp-1').value = d.compromiso1 || d.comp1 || "";
                 document.getElementById('in-comp-2').value = d.compromiso2 || d.comp2 || "";
 
-                const respaldoInput = document.getElementById('in-anexo-respaldo-nube');
-                if (respaldoInput) {
-                    respaldoInput.value = d.anexoRespaldoNube || "";
-                }
-
-                vbAutorizado = Boolean(d.vbVocal);
-                vbSolicitandoClave = false;
-                resetearInputPassword();
-                actualizarEstadoVisualVB(false);
-
                 actualizarEstatusVisual(d.estatus || "EN PROGRESO", d.actualizadoEn || "", origenTxt);
 
                 const rmNombre = RESPONSABLES_MAC[macVal] || d.responsable || "";
@@ -2303,11 +2151,7 @@
                     const inputAnexo = document.getElementById("in-anexo-pdf");
                     if (inputAnexo) inputAnexo.value = "";
                     const infoAnexo = document.getElementById("file-info");
-                    if (infoAnexo) {
-                        infoAnexo.textContent = d.anexoRespaldoNube
-                            ? `Anexo pesado en carpeta nube: ${d.anexoRespaldoNube}`
-                            : "";
-                    }
+                    if (infoAnexo) infoAnexo.textContent = "";
                     limpiarAnexosPreview();
                 }
             } finally {
@@ -2348,27 +2192,14 @@
                 const macActivo = localStorage.getItem(BORRADOR_ACTIVO_KEY);
                 if (macActivo && macActivo !== "SIN_MAC") {
                     mostrarCargandoEstado(`Restaurando último avance de <strong>MAC ${macActivo}</strong>...`);
-                    const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 3500);
-                    let remoto = null;
-                    if (leerAvanceFn) {
-                        try {
-                            remoto = await consultarConTimeout(leerAvanceFn(macActivo), 7000);
-                        } catch (e) {
-                            console.warn("Demora al restaurar remoto:", e);
-                        }
-                    }
-                    const local = cargarBorradorLocalDeMac(macActivo);
-                    const elegido = remoto && local
-                        ? (new Date(remoto.actualizadoEn || 0) >= new Date(local.actualizadoEn || 0) ? remoto : local)
-                        : (remoto || local);
+                    const elegido = await obtenerAvanceCombinadoMac(macActivo);
 
                     if (elegido && tieneDatosRelevantes(elegido)) {
-                        aplicarDatosEnCampos({ ...elegido, mac: macActivo }, elegido.editId || null, remoto ? "Nube" : "Local");
-                        const respaldoTxt = elegido.anexoRespaldoNube ? ` • Respaldo pesado: <strong>${elegido.anexoRespaldoNube}</strong>` : "";
+                        aplicarDatosEnCampos({ ...elegido, mac: macActivo }, elegido.editId || null, "Avance");
                         mostrarEstado(
                             "#d1fae5",
                             "#065f46",
-                            `Avance restaurado para <strong>MAC ${macActivo}</strong> (${remoto ? "Nube" : "Respaldo local"})${respaldoTxt}.`
+                            `Avance restaurado para <strong>MAC ${macActivo}</strong>.`
                         );
                     } else {
                         mostrarEstado("#e0f2fe", "#075985", `Listo para capturar <strong>MAC ${macActivo}</strong>.`);
@@ -2386,15 +2217,10 @@
             document.getElementById('in-num-minuta').value = "";
             document.getElementById('in-nombre-minuta').value = "";
             document.getElementById('in-asuntos-tratados').value = "";
-            document.getElementById('in-anexo-respaldo-nube').value = "";
             document.getElementById('in-sup-nombre').value = CARGOS_SUPERVISION.JEFA;
-            vbAutorizado = false;
-            vbSolicitandoClave = false;
             estatusMinutaActual = "EN PROGRESO";
             ultimaActualizacionAvance = "";
             actualizarEstatusVisual("EN PROGRESO", "");
-            resetearInputPassword();
-            actualizarEstadoVisualVB(false);
             actualizarBotonNubePorMAC();
             registroEditandoId = null;
             actualizarBadgeEdicion();
@@ -2409,8 +2235,8 @@
         function registrarCambiosFormulario() {
             const formEl = document.getElementById('form-ui');
             const onChange = (ev) => {
-                if (limpiandoFormulario || cargandoMacEnCurso) return;
-                if (ev && ev.target && ["in-mac", "in-mac-custom", "in-vb-vocal", "in-vb-password"].includes(ev.target.id)) return;
+                if (limpiandoFormulario || cargandoMacEnCurso || modoSupervisorActivo) return;
+                if (ev && ev.target && ["in-mac", "in-mac-custom"].includes(ev.target.id)) return;
                 minutaGuardadaEnFirebase = false;
                 guardarBorradorLocal();
             };
@@ -2444,19 +2270,9 @@
             const customMac = (document.getElementById('in-mac-custom').value || "").trim().toUpperCase();
             if (!customMac) return;
             mostrarCargandoEstado(`Buscando avance de <strong>MAC ${customMac}</strong>...`);
-            const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 3500);
-            let remoto = null;
-            if (leerAvanceFn) {
-                try {
-                    remoto = await consultarConTimeout(leerAvanceFn(customMac), 7000);
-                } catch (e) {
-                    console.warn("Error al consultar MAC personalizado:", e);
-                }
-            }
-            const local = cargarBorradorLocalDeMac(customMac);
-            const elegido = remoto || local;
+            const elegido = await obtenerAvanceCombinadoMac(customMac);
             if (elegido && tieneDatosRelevantes(elegido)) {
-                aplicarDatosEnCampos({ ...elegido, mac: customMac, macSelect: "OTRO", macCustom: customMac }, elegido.editId || null, remoto ? "Nube" : "Local");
+                aplicarDatosEnCampos({ ...elegido, mac: customMac, macSelect: "OTRO", macCustom: customMac }, elegido.editId || null, "Avance");
                 mostrarEstado("#d1fae5", "#065f46", `Avance cargado para <strong>MAC ${customMac}</strong>.`);
             } else {
                 mostrarEstado("#e0f2fe", "#075985", `Sin avance previo para <strong>MAC ${customMac}</strong>.`);
@@ -2511,7 +2327,6 @@
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
-                document.getElementById('in-anexo-respaldo-nube').value = "";
                 document.getElementById('file-info').textContent = "";
                 limpiarAnexosPreview();
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
@@ -2529,85 +2344,34 @@
                 });
                 document.getElementById('asistencia-rows').innerHTML = "";
                 addAsistenciaRow(respOficial, "RM");
-                vbAutorizado = false;
-                vbSolicitandoClave = false;
-                resetearInputPassword();
-                actualizarEstadoVisualVB(false);
                 actualizarEstatusVisual("EN PROGRESO", "");
                 limpiandoFormulario = false;
 
                 localStorage.setItem(BORRADOR_ACTIVO_KEY, mac);
-                mostrarCargandoEstado(`Paso 1/2: Conectando con la nube para <strong>MAC ${mac}</strong>...`);
+                mostrarCargandoEstado(`Descargando avance y anexos de <strong>MAC ${mac}</strong>...`);
 
-                const leerCatFn = await esperarFuncionFirebase("leerCatalogoMACFirebase", 3500);
-                const leerAvanceFn = await esperarFuncionFirebase("leerAvanceMACFirebase", 3500);
+                const avanceElegido = await obtenerAvanceCombinadoMac(mac);
                 if (token !== tokenCargaMacActual) return;
-
-                let datosMac = { responsable: respOficial };
-                if (leerCatFn) {
-                    try {
-                        const remotoCat = await consultarConTimeout(leerCatFn(mac), 5000);
-                        if (remotoCat && remotoCat.responsable) datosMac = remotoCat;
-                    } catch (e) {
-                        console.warn("Catálogo MAC no disponible:", e);
-                    }
-                }
-
-                if (token !== tokenCargaMacActual) return;
-                mostrarCargandoEstado(`Paso 2/2: Descargando avance y anexos de <strong>MAC ${mac}</strong>...`);
-
-                let avanceRemoto = null;
-                let errorRemoto = "";
-
-                if (!leerAvanceFn) {
-                    errorRemoto = "El servicio de nube tardó en iniciar.";
-                } else {
-                    try {
-                        avanceRemoto = await consultarConTimeout(leerAvanceFn(mac), 7000);
-                    } catch (errConsulta) {
-                        errorRemoto = errConsulta?.message || "Error de conexión con Firestore";
-                        console.warn("Error o demora al leer avance remoto:", errConsulta);
-                    }
-                }
-
-                if (token !== tokenCargaMacActual) return;
-
-                const avanceLocal = cargarBorradorLocalDeMac(mac);
-                const avanceElegido = avanceRemoto && avanceLocal
-                    ? (new Date(avanceRemoto.actualizadoEn || 0) >= new Date(avanceLocal.actualizadoEn || 0) ? avanceRemoto : avanceLocal)
-                    : (avanceRemoto || avanceLocal);
 
                 if (avanceElegido && tieneDatosRelevantes(avanceElegido)) {
-                    aplicarDatosEnCampos({ ...avanceElegido, mac }, avanceElegido.editId || null, avanceRemoto ? "Nube" : "Local");
+                    aplicarDatosEnCampos({ ...avanceElegido, mac }, avanceElegido.editId || null, "Avance");
                     if (MACS_PRINCIPALES.includes(mac)) aplicarEstadoChipMac(mac, avanceElegido);
-                    const anexoTxt = avanceElegido.anexoPdfNombre
-                        ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>`
-                        : (avanceElegido.anexoRespaldoNube ? ` • Respaldo nube: <strong>${avanceElegido.anexoRespaldoNube}</strong>` : "");
+                    const anexoTxt = avanceElegido.anexoPdfNombre ? ` • Anexo: <strong>${avanceElegido.anexoPdfNombre}</strong>` : "";
                     mostrarEstado(
                         "#d1fae5",
                         "#065f46",
                         `Avance cargado de <strong>MAC ${mac}</strong> (Estado: <strong>${avanceElegido.estatus || "EN PROGRESO"}</strong>)${anexoTxt}.`
                     );
                 } else {
-                    const responsableOficial = RESPONSABLES_MAC[mac] || datosMac.responsable || "";
-                    document.getElementById('in-responsable').value = responsableOficial;
+                    document.getElementById('in-responsable').value = respOficial;
                     document.getElementById('asistencia-rows').innerHTML = "";
-                    addAsistenciaRow(responsableOficial, "RM");
+                    addAsistenciaRow(respOficial, "RM");
                     if (MACS_PRINCIPALES.includes(mac)) aplicarEstadoChipMac(mac, null);
-
-                    if (errorRemoto) {
-                        mostrarEstado(
-                            "#fef3c7",
-                            "#92400e",
-                            `No se pudo verificar avance en la nube para <strong>MAC ${mac}</strong> (${errorRemoto}). Revise F12 → Consola si persiste.`
-                        );
-                    } else {
-                        mostrarEstado(
-                            "#e0f2fe",
-                            "#075985",
-                            `Sin avance previo guardado en la nube para <strong>MAC ${mac}</strong> (Estado inicial: <strong>EN PROGRESO</strong>).`
-                        );
-                    }
+                    mostrarEstado(
+                        "#e0f2fe",
+                        "#075985",
+                        `Sin avance previo guardado en la nube para <strong>MAC ${mac}</strong> (Estado inicial: <strong>EN PROGRESO</strong>).`
+                    );
                 }
             } finally {
                 if (token === tokenCargaMacActual) {
@@ -2764,15 +2528,7 @@
 
             const anexoData = await obtenerBytesAnexoActual();
             if (!anexoData || !anexoData.bytes || anexoData.bytes.byteLength === 0) {
-                const respaldoTxt = (document.getElementById("in-anexo-respaldo-nube")?.value || "").trim();
-                if (respaldoTxt) {
-                    banner.style.display = "flex";
-                    titleEl.textContent = `Anexo pesado registrado en nube: ${respaldoTxt}`;
-                    countEl.textContent = "Descárguelo de respaldo_sistemas para unirlo en este equipo";
-                    container.innerHTML = "";
-                } else {
-                    limpiarAnexosPreview();
-                }
+                limpiarAnexosPreview();
                 return;
             }
 
@@ -2863,16 +2619,11 @@
                 document.getElementById('in-comp-1').value = "";
                 document.getElementById('in-comp-2').value = "";
                 document.getElementById('in-anexo-pdf').value = "";
-                document.getElementById('in-anexo-respaldo-nube').value = "";
                 document.getElementById('file-info').textContent = "";
                 limpiarAnexosPreview();
-                vbAutorizado = false;
-                vbSolicitandoClave = false;
                 estatusMinutaActual = "EN PROGRESO";
                 ultimaActualizacionAvance = "";
                 actualizarEstatusVisual("EN PROGRESO", "");
-                resetearInputPassword();
-                actualizarEstadoVisualVB(false);
                 actualizarBotonNubePorMAC();
 
                 document.querySelector('input[name="p1_estado"][value="NINGUNA"]').checked = true;
@@ -2905,6 +2656,7 @@
                     await borrarFn(macActual);
                 }
                 if (MACS_PRINCIPALES.includes(macActual)) {
+                    avancesSupervisorCache[macActual] = null;
                     aplicarEstadoChipMac(macActual, null);
                 }
             } finally {
@@ -2919,8 +2671,6 @@
         document.getElementById('in-anexo-pdf').addEventListener('change', async function(e) {
             const file = e.target.files[0];
             const info = document.getElementById('file-info');
-            const respaldoInput = document.getElementById('in-anexo-respaldo-nube');
-            const mac = getMacActual();
             limpiarAnexosPreview();
 
             if (!file) {
@@ -2947,14 +2697,7 @@
                 }
             } else {
                 anexoSincronizadoActual = null;
-                const rutaSugerida = mac
-                    ? `respaldo_sistemas / ${mac} / ${file.name}`
-                    : `respaldo_sistemas / ${file.name}`;
-                if (respaldoInput) {
-                    respaldoInput.value = rutaSugerida;
-                }
-                info.textContent = `Archivo adjunto: ${file.name} (${tamanoKb} KB — supera 750 KB: súbalo a respaldo_sistemas)`;
-                guardarBorradorLocal();
+                info.textContent = `Archivo adjunto: ${file.name} (${tamanoKb} KB — se unirá al generar el PDF en este equipo)`;
             }
         });
 
@@ -3118,7 +2861,6 @@
         }
 
         async function generarVistaPrevia() {
-            sincronizarBotonesAutorizacion();
             mostrarCargandoEstado('Preparando revisión de documento y anexos...');
             poblarPlantilla();
             document.getElementById('form-ui').style.display = 'none';
@@ -3130,13 +2872,13 @@
         function cerrarVistaPrevia() {
             document.getElementById('document-container').classList.remove('show-preview');
             document.getElementById('form-ui').style.display = 'block';
+            if (modoSupervisorActivo) {
+                document.getElementById('supervisor-panel').style.display = 'block';
+                document.getElementById('captura-panel').style.display = 'none';
+            }
         }
 
         function imprimirDirecto() {
-            if (!vbAutorizado) {
-                mostrarEstado("#fee2e2", "#991b1b", "Se requiere la autorización del Vocal para imprimir.");
-                return;
-            }
             mostrarCargandoEstado('Preparando impresión...');
             poblarPlantilla();
             window.print();
@@ -3281,10 +3023,7 @@
                 supervisor: document.getElementById('in-sup-nombre').value.toUpperCase(),
                 compromiso1: document.getElementById('in-comp-1').value.toUpperCase(),
                 compromiso2: document.getElementById('in-comp-2').value.toUpperCase(),
-                anexoRespaldoNube: (document.getElementById('in-anexo-respaldo-nube')?.value || "").trim(),
                 estatus: estatusMinutaActual,
-                vbVocal: Boolean(vbAutorizado),
-                vocalAutorizo: "MSTRO. IVÁN CHAVEZ HIDALGO",
                 asistencia,
                 actualizadoEn: new Date().toISOString()
             };
@@ -3345,15 +3084,8 @@
             return coincidencia;
         }
 
-        const btnGuardar = document.getElementById("btn-guardar-firebase");
-
-        btnGuardar.addEventListener("click", async () => {
+        window.guardarUnidoYEnNube = async function() {
             guardarBorradorLocal();
-
-            if (!vbAutorizado) {
-                mostrarEstado("#fee2e2", "#991b1b", "Se requiere la autorización del Vocal antes de guardar.");
-                return;
-            }
 
             const mac = getMacActual();
             if (!mac) {
@@ -3401,15 +3133,17 @@
                 yaExistia = true;
             }
 
-            btnGuardar.disabled = true;
-            const textoOriginal = btnGuardar.textContent;
-            btnGuardar.textContent = "Descargando PDF...";
+            const btnNube = document.getElementById("btn-guardar-nube-unificado");
+            const textoOriginal = btnNube ? btnNube.textContent : "Guardar en la nube";
+            if (btnNube) {
+                btnNube.disabled = true;
+                btnNube.textContent = "Uniendo PDF...";
+            }
 
-            mostrarCargandoEstado("Generando y descargando PDF...");
+            mostrarCargandoEstado("Generando PDF unido (Minuta + Anexo)...");
 
             try {
                 const pdfBytes = await construirPDFBytes();
-
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
                 const urlLocal = URL.createObjectURL(blob);
                 const a = document.createElement("a");
@@ -3421,15 +3155,16 @@
                 URL.revokeObjectURL(urlLocal);
             } catch (errPdf) {
                 console.error("Error al generar PDF:", errPdf);
-                btnGuardar.disabled = false;
-                btnGuardar.textContent = textoOriginal;
-                sincronizarBotonesAutorizacion();
-                mostrarEstado("#fee2e2", "#991b1b", "No se pudo generar el PDF.");
+                if (btnNube) {
+                    btnNube.disabled = false;
+                    btnNube.textContent = textoOriginal;
+                }
+                mostrarEstado("#fee2e2", "#991b1b", "No se pudo generar el PDF unido.");
                 return;
             }
 
-            btnGuardar.textContent = "Guardando...";
-            mostrarCargandoEstado("Guardando minuta en la base de datos...");
+            if (btnNube) btnNube.textContent = "Guardando...";
+            mostrarCargandoEstado("Guardando minuta en la nube...");
 
             try {
                 const payload = recolectarDatosMinuta(nombreLimpio);
@@ -3454,15 +3189,21 @@
                     await window.borrarAvanceMACFirebase(mac);
                 }
                 if (MACS_PRINCIPALES.includes(mac)) {
+                    avancesSupervisorCache[mac] = null;
                     aplicarEstadoChipMac(mac, null);
+                }
+
+                const urlCarpeta = CARPETAS_NUBE_MAC[mac] || "";
+                if (urlCarpeta) {
+                    window.open(urlCarpeta, "_blank", "noopener,noreferrer");
                 }
 
                 mostrarEstado(
                     "#d1fae5",
                     "#065f46",
                     yaExistia
-                        ? `PDF <strong>${nombreLimpio}.pdf</strong> descargado y registro actualizado.`
-                        : `PDF <strong>${nombreLimpio}.pdf</strong> descargado y minuta guardada.`
+                        ? `PDF unido <strong>${nombreLimpio}.pdf</strong> descargado, registro actualizado y carpeta de <strong>MAC ${mac}</strong> abierta.`
+                        : `PDF unido <strong>${nombreLimpio}.pdf</strong> descargado, minuta guardada y carpeta de <strong>MAC ${mac}</strong> abierta.`
                 );
             } catch (errFb) {
                 console.error("Error al guardar:", errFb);
@@ -3470,13 +3211,15 @@
                 mostrarEstado(
                     "#fee2e2",
                     "#991b1b",
-                    `El PDF <strong>${nombreLimpio}.pdf</strong> se descargó, pero no se pudo guardar el registro.`
+                    `El PDF unido <strong>${nombreLimpio}.pdf</strong> se descargó, pero no se pudo guardar el registro.`
                 );
             } finally {
-                btnGuardar.textContent = textoOriginal;
-                sincronizarBotonesAutorizacion();
+                if (btnNube) {
+                    btnNube.disabled = false;
+                    btnNube.textContent = textoOriginal;
+                }
             }
-        });
+        };
     </script>
 </body>
 </html>
